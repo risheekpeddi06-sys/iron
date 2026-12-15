@@ -1,0 +1,3932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>IronPulse — 6-Day Workout, Cardio & PR Tracker</title>
+
+  <!-- iOS Home Screen Web App (PWA) Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="IronPulse" />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='%230b0f19'/%3E%3Crect x='14' y='14' width='152' height='152' rx='32' fill='url(%23g)'/%3E%3Cpath d='M102 36L56 98h34l-12 46 46-62H90l12-46z' fill='%2306120e'/%3E%3C/svg%3E" />
+
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & ZERO-DEPENDENCY SYSTEM STYLING (DUAL ONLINE/OFFLINE)
+       ===================================================================== */
+    :root {
+      --bg-surface: #0b0f19;
+      --bg-card: #131927;
+      --bg-inner: #1a2234;
+      --bg-elevated: #222c42;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.25);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-light: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.35);
+      --cyan: #06b6d4;
+      --cyan-light: #22d3ee;
+      --cyan-bg: rgba(6, 182, 212, 0.14);
+      --cyan-border: rgba(6, 182, 212, 0.35);
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.35);
+      --rose: #f43f5e;
+      --rose-light: #fda4af;
+      --rose-bg: rgba(244, 63, 94, 0.15);
+      --rose-border: rgba(244, 63, 94, 0.42);
+      --red-yt: #dc2626;
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* =====================================================================
+       2. STICKY HEADER & 7-DAY CALENDAR STRIP
+       ===================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: 10px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #0d9488);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #05130e;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-date {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--emerald-border);
+      background: var(--emerald-bg);
+      color: var(--emerald-light);
+    }
+
+    .status-pill.offline {
+      border-color: var(--amber-border);
+      background: var(--amber-bg);
+      color: var(--amber-light);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 11px;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .week-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .btn-week {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--bg-inner);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .week-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .week-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .btn-today-jump {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-light);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .day-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 2px;
+      border-radius: 12px;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .day-pill.selected {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--emerald-light);
+      color: #ffffff;
+    }
+
+    .day-pill.missed {
+      background: var(--rose-bg);
+      border-color: var(--rose-border);
+      color: var(--rose-light);
+    }
+
+    .day-pill.missed.selected {
+      background: rgba(244, 63, 94, 0.34);
+      border-color: #fb7185;
+      color: #ffffff;
+    }
+
+    .day-pill.today-ring {
+      box-shadow: 0 0 0 1.5px rgba(251, 191, 36, 0.8);
+    }
+
+    .day-dow { font-size: 10px; font-weight: 700; opacity: 0.75; }
+    .day-num { font-size: 14px; font-weight: 800; margin-top: 2px; }
+    .day-tag { font-size: 9px; font-weight: 800; margin-top: 2px; opacity: 0.8; }
+    .day-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 3px; }
+
+    /* =====================================================================
+       3. CARDS, BANNERS & FORM ELEMENTS
+       ===================================================================== */
+    main {
+      padding-top: 14px;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 15px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .session-header {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .session-header {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+      .session-select-box {
+        width: 215px;
+        flex-shrink: 0;
+      }
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .date-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border: 1px solid transparent;
+    }
+
+    .badge-emerald { background: var(--emerald-bg); color: var(--emerald-light); border-color: var(--emerald-border); }
+    .badge-cyan { background: var(--cyan-bg); color: var(--cyan-light); border-color: var(--cyan-border); }
+    .badge-rose { background: var(--rose-bg); color: var(--rose-light); border-color: var(--rose-border); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-light); border-color: var(--amber-border); }
+
+    .session-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .session-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .select-input, .text-input {
+      width: 100%;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .select-input:focus, .text-input:focus {
+      border-color: var(--emerald);
+    }
+
+    .metrics-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .metric-box {
+      background: var(--bg-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* Recomp Quick Bar */
+    .recomp-bar {
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .weight-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .weight-box input {
+      width: 52px;
+      background: transparent;
+      border: none;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .recomp-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      padding: 7px 11px;
+      border-radius: 11px;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-strong);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .chip-btn.active-emerald {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-light);
+    }
+
+    .chip-btn.active-cyan {
+      background: var(--cyan-bg);
+      border-color: var(--cyan-border);
+      color: var(--cyan-light);
+    }
+
+    /* =====================================================================
+       4. EXERCISE CARDS & SET LOGGING
+       ===================================================================== */
+    .ex-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .ex-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .ex-num {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .ex-name {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .ex-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .ex-target {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .level-up-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald-light);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .btn-pr-pill {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border-radius: 11px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-light);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .cue-banner {
+      background: rgba(11, 15, 25, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 8px 11px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .set-cols-header {
+      display: grid;
+      grid-template-columns: 44px 1fr 1fr 44px;
+      gap: 7px;
+      padding: 0 6px 5px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .set-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 1fr 44px;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 6px;
+      border-radius: 12px;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .set-row.completed {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: var(--emerald-border);
+    }
+
+    .set-idx {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .set-row.completed .set-idx {
+      color: var(--emerald-light);
+    }
+
+    .new-pr-tag {
+      display: block;
+      font-size: 8px;
+      font-weight: 900;
+      color: var(--amber-light);
+      letter-spacing: 0.03em;
+    }
+
+    .set-input {
+      width: 100%;
+      background: rgba(11, 15, 25, 0.85);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 7px 4px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .set-input:focus {
+      border-color: var(--emerald-light);
+    }
+
+    .btn-check {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-check.checked {
+      background: var(--emerald);
+      color: #05130e;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .ex-footer {
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+    }
+
+    .ex-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-mini {
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .btn-mini.rest {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald-light);
+    }
+
+    .guide-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-guide {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+    }
+
+    .btn-yt {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--red-yt);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+    }
+
+    /* =====================================================================
+       5. MODALS (STEP-BY-STEP FORM GUIDE, CALENDAR, PR, RESET)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 7, 14, 0.84);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-close-x {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--bg-inner);
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Step-by-Step Form Guide Specific Styles */
+    .diagram-stage {
+      width: 100%;
+      height: 210px;
+      background: radial-gradient(circle at 50% 45%, #162035 0%, #0b0f19 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .diagram-stage svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .step-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .step-dot {
+      height: 7px;
+      width: 22px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      transition: all 0.2s ease;
+    }
+
+    .step-dot.active {
+      width: 34px;
+      background: var(--emerald-light);
+    }
+
+    .step-dot.done {
+      background: rgba(16, 185, 129, 0.45);
+    }
+
+    .step-card {
+      background: var(--bg-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .step-kicker {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--emerald-light);
+    }
+
+    .step-heading {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 3px;
+      color: #ffffff;
+    }
+
+    .step-body {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .step-tip {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--amber-light);
+    }
+
+    .guide-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 8px;
+    }
+
+    .btn-step-prev {
+      padding: 11px;
+      border-radius: 12px;
+      background: var(--bg-inner);
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .btn-step-prev:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .btn-step-next {
+      padding: 11px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      font-size: 13px;
+      font-weight: 800;
+      color: #04130d;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    /* =====================================================================
+       6. FLOATING REST TIMER & BOTTOM NAVIGATION
+       ===================================================================== */
+    .rest-bar {
+      position: fixed;
+      bottom: calc(74px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      width: 92%;
+      max-width: 440px;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--emerald-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      inset-x: 0;
+      z-index: 35;
+      background: rgba(11, 15, 25, 0.95);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-subtle);
+      padding: 7px 12px max(8px, env(safe-area-inset-bottom));
+    }
+
+    .nav-grid {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-btn.active {
+      background: var(--emerald-bg);
+      color: var(--emerald-light);
+    }
+
+    .toast {
+      position: fixed;
+      top: max(76px, calc(env(safe-area-inset-top) + 64px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid var(--emerald-border);
+      background: rgba(6, 40, 30, 0.96);
+      color: #a7f3d0;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    .toast.amber {
+      border-color: var(--amber-border);
+      background: rgba(55, 34, 6, 0.96);
+      color: #fde68a;
+    }
+
+    .toast.rose {
+      border-color: var(--rose-border);
+      background: rgba(58, 12, 24, 0.96);
+      color: #fecdd3;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       TOP STICKY HEADER & WEEKLY STRIP
+       ===================================================================== -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">⚡</div>
+          <div>
+            <div class="brand-title">IronPulse</div>
+            <div id="live-date-header" class="brand-date">Loading date...</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div id="connection-badge" class="status-pill" title="Works both online and offline">
+            <span class="status-dot"></span>
+            <span id="connection-text">Online</span>
+          </div>
+          <button onclick="openCalendarModal()" class="btn-header">
+            <span>📅</span>
+            <span>Calendar</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="week-nav">
+        <button onclick="shiftWeek(-7)" class="btn-week">◀ Prev</button>
+        <div class="week-label-wrap">
+          <span id="week-range-label" class="week-label">This Week</span>
+          <button id="jump-today-btn" onclick="jumpToToday()" class="btn-today-jump hidden">Today</button>
+        </div>
+        <button onclick="shiftWeek(7)" class="btn-week">Next ▶</button>
+      </div>
+
+      <div id="week-strip" class="week-strip"></div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN VIEWS
+       ===================================================================== -->
+  <main class="container">
+
+    <!-- ==================== VIEW 1: WORKOUT / CARDIO LOGGER ==================== -->
+    <section id="view-today" class="stack">
+      <div class="card">
+        <div class="session-header">
+          <div>
+            <div class="badge-row">
+              <span id="selected-date-label" class="date-sub">Selected Date</span>
+              <span id="today-badge" class="badge badge-emerald hidden">Today</span>
+              <span id="completed-day-badge" class="badge badge-cyan hidden">✓ Logged</span>
+              <span id="missed-day-badge" class="badge badge-rose hidden">✕ Missed Gym</span>
+            </div>
+            <h1 id="session-title" class="session-title">Workout A: Heavy Push & Quad Focus</h1>
+            <p id="session-subtitle" class="session-subtitle">Dumbbells • Flat-Only Bench • Lat Pulldown Machine</p>
+          </div>
+
+          <div class="session-select-box">
+            <label for="session-selector" class="field-label">Session Type</label>
+            <select id="session-selector" onchange="changeSessionType(this.value)" class="select-input">
+              <option value="WORKOUT_A">Workout A (Push & Quads)</option>
+              <option value="WORKOUT_B">Workout B (Pull & Hinge)</option>
+              <option value="CARDIO_CYCLE">Cardio 1: Cycle HIIT</option>
+              <option value="CARDIO_ELLIPTICAL">Cardio 2: Elliptical Zone 2</option>
+              <option value="CARDIO_WALK">Cardio 3: Brisk Outdoor Walk</option>
+              <option value="REST">Sunday: Complete Rest</option>
+              <option value="MISSED">✕ Missed Gym Day</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="strength-summary-bar" class="metrics-grid-3">
+          <div class="metric-box">
+            <div class="metric-label">Sets Done</div>
+            <div id="stat-sets-done" class="metric-val" style="color: var(--emerald-light);">0 / 18</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Volume</div>
+            <div id="stat-total-volume" class="metric-val">0 kg</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">PRs Today</div>
+            <div id="stat-prs-today" class="metric-val" style="color: var(--amber-light);">0 🏆</div>
+          </div>
+        </div>
+
+        <!-- Daily Body Recomp Bar -->
+        <div class="recomp-bar">
+          <div class="weight-box">
+            <span>⚖️ Weight:</span>
+            <input type="number" step="0.1" min="20" max="300" id="daily-bodyweight-input" placeholder="--.-" onchange="updateDailyBodyWeight(this.value)" />
+            <span>kg</span>
+          </div>
+          <div class="recomp-chips">
+            <button id="chip-protein" onclick="toggleDailyRecomp('protein')" class="chip-btn">🥩 Protein Goal</button>
+            <button id="chip-water" onclick="toggleDailyRecomp('water')" class="chip-btn">💧 3L Water</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="dynamic-session-container" class="stack"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: MAX PERSONAL RECORDS ==================== -->
+    <section id="view-prs" class="stack hidden">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+          <div>
+            <h2 style="font-size:17px; font-weight:800;">🏆 Max Personal Records</h2>
+            <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Auto-updates when you lift heavier. Tap Edit to set goals or custom Short URLs.</p>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button onclick="setPRFilter('ALL')" id="pr-filter-ALL" class="chip-btn active-emerald">All</button>
+            <button onclick="setPRFilter('WORKOUT_A')" id="pr-filter-WORKOUT_A" class="chip-btn">W-A</button>
+            <button onclick="setPRFilter('WORKOUT_B')" id="pr-filter-WORKOUT_B" class="chip-btn">W-B</button>
+          </div>
+        </div>
+      </div>
+      <div id="pr-dashboard-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:11px;"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: STATS, WEIGHT CHART & BACKUP ==================== -->
+    <section id="view-data" class="stack hidden">
+      <div class="card stack">
+        <div>
+          <h2 style="font-size:17px; font-weight:800;">📊 Progress & Phone Memory</h2>
+          <p style="font-size:12px; color:var(--text-muted); margin-top:2px;">Saved locally in dual iPhone memory (localStorage + IndexedDB).</p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
+          <div class="metric-box">
+            <div class="metric-label">Strength Days</div>
+            <div id="lifetime-strength-days" class="metric-val" style="font-size:20px; color:var(--emerald-light);">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Cardio Days</div>
+            <div id="lifetime-cardio-days" class="metric-val" style="font-size:20px; color:var(--cyan-light);">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Missed Days</div>
+            <div id="lifetime-missed-days" class="metric-val" style="font-size:20px; color:var(--rose-light);">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Active PRs</div>
+            <div id="lifetime-prs-set" class="metric-val" style="font-size:20px; color:var(--amber-light);">0</div>
+          </div>
+        </div>
+
+        <!-- Body Weight SVG Trend Chart -->
+        <div style="background:var(--bg-inner); border:1px solid var(--border-subtle); border-radius:14px; padding:12px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+            <div>
+              <div style="font-size:13px; font-weight:800;">⚖️ Body Weight Trend</div>
+              <div id="weight-trend-subtitle" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Log weight on the Workout tab</div>
+            </div>
+            <span id="weight-trend-delta" class="badge badge-emerald hidden">0.0 kg</span>
+          </div>
+          <div id="weight-sparkline-container" style="min-height:80px; display:flex; align-items:center; justify-content:center;"></div>
+        </div>
+
+        <!-- Auto-Start Timer Preference -->
+        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-inner); border:1px solid var(--border-subtle); border-radius:14px; padding:12px;">
+          <div>
+            <div style="font-size:13px; font-weight:700;">Auto-Start Rest Timer</div>
+            <div style="font-size:11px; color:var(--text-muted);">Starts countdown when you check off a set</div>
+          </div>
+          <button id="toggle-auto-timer" onclick="toggleAutoStartTimer()" style="width:46px; height:26px; border-radius:999px; background:var(--emerald); padding:3px; display:flex; align-items:center;">
+            <span id="toggle-auto-timer-knob" style="width:20px; height:20px; border-radius:50%; background:#fff; transform:translateX(20px); transition:transform 0.15s;"></span>
+          </button>
+        </div>
+
+        <!-- Export / Import / Reset -->
+        <div style="display:grid; grid-template-columns:1fr; gap:8px; padding-top:10px; border-top:1px solid var(--border-subtle);">
+          <button onclick="exportDataJSON()" class="chip-btn active-emerald" style="padding:11px; text-align:center;">
+            ⬇ Export JSON Backup to iPhone Files
+          </button>
+          <label class="chip-btn active-cyan" style="padding:11px; text-align:center; cursor:pointer;">
+            ⬆ Import JSON Backup
+            <input type="file" accept=".json" onchange="importDataJSON(event)" class="hidden" />
+          </label>
+          <button onclick="openResetModal()" class="chip-btn" style="padding:11px; text-align:center; background:var(--rose-bg); border-color:var(--rose-border); color:var(--rose-light);">
+            🗑 Reset All Data
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       FLOATING REST TIMER BAR
+       ===================================================================== -->
+  <div id="rest-timer-bar" class="rest-bar hidden">
+    <div style="display:flex; align-items:center; gap:9px;">
+      <div style="width:34px; height:34px; border-radius:10px; background:var(--emerald-bg); border:1px solid var(--emerald-border); display:flex; align-items:center; justify-content:center; color:var(--emerald-light); font-weight:900;">⏱</div>
+      <div>
+        <div style="font-size:9px; font-weight:800; text-transform:uppercase; color:var(--text-muted);">Rest Timer</div>
+        <div id="rest-timer-display" style="font-size:17px; font-weight:900; font-variant-numeric:tabular-nums;">02:00</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:5px;">
+      <button onclick="adjustRestTimer(15)" class="btn-mini">+15s</button>
+      <button onclick="startRestTimer(60)" class="btn-mini">1m</button>
+      <button onclick="startRestTimer(120)" class="btn-mini">2m</button>
+      <button onclick="stopRestTimer()" class="btn-mini" style="background:var(--rose-bg); color:var(--rose-light);">✕</button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       BOTTOM NAVIGATION BAR
+       ===================================================================== -->
+  <nav class="bottom-nav">
+    <div class="nav-grid">
+      <button onclick="switchTab('today')" id="nav-today" class="nav-btn active">
+        <span style="font-size:18px; line-height:1;">🏋️</span>
+        <span>Workout</span>
+      </button>
+      <button onclick="switchTab('prs')" id="nav-prs" class="nav-btn">
+        <span style="font-size:18px; line-height:1;">🏆</span>
+        <span>Max PRs</span>
+      </button>
+      <button onclick="switchTab('data')" id="nav-data" class="nav-btn">
+        <span style="font-size:18px; line-height:1;">📊</span>
+        <span>Stats</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =====================================================================
+       MODAL 1: STEP-BY-STEP BIOMECHANICAL FORM GUIDE + DIAGRAMS (OFFLINE)
+       ===================================================================== -->
+  <div id="guide-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeFormGuide()">
+    <div class="modal-box">
+      <div class="modal-top">
+        <div>
+          <span class="step-kicker">📖 Biomechanical Form Guide • ACE / NSCA</span>
+          <h3 id="guide-modal-title" style="font-size:17px; font-weight:800; margin-top:2px;">Exercise Name</h3>
+          <p id="guide-modal-meta" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Muscles • Equipment</p>
+        </div>
+        <button onclick="closeFormGuide()" class="btn-close-x" aria-label="Close">✕</button>
+      </div>
+
+      <!-- Vector Diagram Stage -->
+      <div id="guide-diagram-stage" class="diagram-stage"></div>
+
+      <!-- Step Indicator Dots -->
+      <div id="guide-step-dots" class="step-dots"></div>
+
+      <!-- Step Explanation Card -->
+      <div class="step-card">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <span id="guide-step-badge" class="step-kicker">Step 1 of 4 • Setup</span>
+          <span id="guide-step-counter" style="font-size:11px; font-weight:800; color:var(--text-muted);">1 / 4</span>
+        </div>
+        <h4 id="guide-step-title" class="step-heading">Stance & Grip</h4>
+        <p id="guide-step-desc" class="step-body">Detailed step description goes here.</p>
+        <div id="guide-step-cue" class="step-tip">🎯 Key Check: ...</div>
+      </div>
+
+      <!-- Prev / Next Navigation -->
+      <div class="guide-nav-row">
+        <button id="btn-guide-prev" onclick="stepFormGuide(-1)" class="btn-step-prev">◀ Prev</button>
+        <button id="btn-guide-next" onclick="stepFormGuide(1)" class="btn-step-next">Next Step ▶</button>
+      </div>
+
+      <!-- Optional Online YouTube Short Link -->
+      <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span id="guide-yt-status" style="font-size:11px; color:var(--text-muted);">Online Video Demo:</span>
+        <a id="guide-yt-link" href="#" target="_blank" rel="noopener noreferrer" class="btn-yt">
+          <span>▶</span>
+          <span>Watch Form Short</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: MONTHLY CALENDAR
+       ===================================================================== -->
+  <div id="calendar-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeCalendarModal()">
+    <div class="modal-box">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+        <button onclick="shiftCalendarMonth(-1)" class="btn-header">◀</button>
+        <h3 id="cal-month-title" style="font-size:15px; font-weight:800;">Month Year</h3>
+        <button onclick="shiftCalendarMonth(1)" class="btn-header">▶</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; font-size:10px; font-weight:800; color:var(--text-muted); margin-bottom:6px;">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+      <div id="cal-days-grid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:5px;"></div>
+
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:14px; padding-top:10px; border-top:1px solid var(--border-subtle); font-size:11px; color:var(--text-muted);">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:7px; height:7px; border-radius:50%; background:var(--emerald-light);"></span>Strength</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:7px; height:7px; border-radius:50%; background:var(--cyan-light);"></span>Cardio</span>
+          <span style="display:inline-flex; align-items:center; gap:4px;"><span style="width:7px; height:7px; border-radius:50%; background:var(--rose);"></span>Missed</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button onclick="jumpToToday(); closeCalendarModal();" style="color:var(--emerald-light); font-weight:800;">Today</button>
+          <button onclick="closeCalendarModal()" class="btn-mini">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: MAX PERSONAL RECORD & CUSTOM SHORT URL
+       ===================================================================== -->
+  <div id="pr-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closePRModal()">
+    <div class="modal-box stack">
+      <div class="modal-top" style="margin-bottom:0;">
+        <div>
+          <span style="font-size:10px; font-weight:800; text-transform:uppercase; color:var(--amber-light);">🏆 Personal Record & Video</span>
+          <h3 id="pr-modal-title" style="font-size:16px; font-weight:800; margin-top:2px;">Exercise Name</h3>
+          <p id="pr-modal-muscles" style="font-size:11px; color:var(--text-muted);">Muscles</p>
+        </div>
+        <button onclick="closePRModal()" class="btn-close-x">✕</button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label class="field-label">Max Weight (kg)</label>
+          <input id="pr-input-weight" type="number" step="0.5" min="0" placeholder="e.g. 20" class="text-input" />
+        </div>
+        <div>
+          <label class="field-label">Reps at Max</label>
+          <input id="pr-input-reps" type="number" min="1" placeholder="e.g. 10" class="text-input" />
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label class="field-label">Target Goal (kg)</label>
+          <input id="pr-input-goal" type="number" step="0.5" min="0" placeholder="e.g. 25" class="text-input" />
+        </div>
+        <div>
+          <label class="field-label">Est. 1RM (Epley)</label>
+          <div id="pr-modal-1rm" class="text-input" style="color:var(--amber-light);">-- kg</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+          <label class="field-label" style="margin-bottom:0;">YouTube Form Short URL</label>
+          <button onclick="resetCustomShortUrl()" style="font-size:10px; font-weight:800; color:var(--cyan-light);">Reset Default</button>
+        </div>
+        <input id="pr-input-video" type="url" placeholder="https://www.youtube.com/shorts/..." class="text-input" />
+      </div>
+
+      <div style="background:var(--bg-inner); border:1px solid var(--border-subtle); border-radius:12px; padding:10px;">
+        <div class="field-label">Recent PR Milestones</div>
+        <div id="pr-history-list" style="font-size:12px; color:var(--text-secondary);"></div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button onclick="closePRModal()" class="btn-mini" style="padding:9px 14px;">Cancel</button>
+        <button onclick="savePRModal()" class="btn-step-next" style="padding:9px 16px;">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: RESET CONFIRMATION
+       ===================================================================== -->
+  <div id="reset-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeResetModal()">
+    <div class="modal-box stack" style="max-width:360px; border-color:var(--rose-border);">
+      <h3 style="font-size:16px; font-weight:800; color:var(--rose-light);">Reset All Workout Data?</h3>
+      <p style="font-size:12px; line-height:1.5; color:var(--text-secondary);">This permanently clears all logged workouts, cardio sessions, body weight entries, and Max PRs from this iPhone. Export a JSON backup first if needed.</p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button onclick="closeResetModal()" class="btn-mini" style="padding:9px 14px;">Cancel</button>
+        <button onclick="executeFullReset()" style="padding:9px 14px; border-radius:10px; background:var(--rose); color:#fff; font-size:12px; font-weight:800;">Yes, Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC & BIOMECHANICAL SVG DIAGRAM ENGINE
+       ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. MASTER EXERCISE DATABASE (ACE / NSCA / EXRX VERIFIED BIOMECHANICS)
+    // =========================================================================
+    const STORAGE_KEY = 'ironpulse_dual_v3';
+    const IDB_NAME = 'IronPulseDB';
+    const IDB_STORE = 'stateStore';
+
+    const EXERCISES = [
+      // ---------------- WORKOUT A: Heavy Push & Quad Focus ----------------
+      {
+        id: 'goblet_squats',
+        workout: 'WORKOUT_A',
+        name: 'Goblet Squats',
+        muscles: 'Quads • Glutes • Core',
+        equipment: '1 Heavy Dumbbell',
+        targetSets: 3,
+        targetReps: '8-10',
+        restSec: 150,
+        cue: 'Cup one heavy dumbbell vertically against your sternum, brace abs, and squat until thighs pass parallel.',
+        shortUrl: 'https://www.youtube.com/shorts/lRYBbchqxtI',
+        steps: [
+          {
+            phase: 'Setup & Stance',
+            title: 'Cup Dumbbell at Sternum & Set Stance',
+            desc: 'Hold the top head of one heavy dumbbell vertically against your upper chest with elbows tucked down. Stand shoulder-width apart with toes turned slightly out (15–20°).',
+            cue: 'Keep elbows tucked inside your knees so your torso stays upright.',
+            pose: 'goblet_1'
+          },
+          {
+            phase: 'Lowering (Eccentric)',
+            title: 'Sit Between Heels with Upright Torso',
+            desc: 'Inhale, brace your core, and sit hips straight down between your heels for 2–3 seconds until hip crease drops below knee level.',
+            cue: 'Knees track in line with your 2nd and 3rd toes—never cave inward.',
+            pose: 'goblet_2'
+          },
+          {
+            phase: 'Drive (Concentric)',
+            title: 'Push Floor Away & Stand Tall',
+            desc: 'Drive evenly through your mid-foot and heels, keeping chest proud and dumbbell tight to your sternum until hips and knees extend.',
+            cue: 'Exhale smoothly as you pass the sticking point halfway up.',
+            pose: 'goblet_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Prevent Heel Lift & Lumbar Rounding',
+            desc: 'Keep your entire foot flat on the floor and spine neutral at the bottom. If your lower back tucks under ("butt wink"), stop just above that depth.',
+            cue: 'Chest stays proud—never let the heavy dumbbell pull you forward.',
+            pose: 'goblet_4'
+          }
+        ]
+      },
+      {
+        id: 'flat_db_bench',
+        workout: 'WORKOUT_A',
+        name: 'Flat Dumbbell Bench Press',
+        muscles: 'Chest • Front Delts • Triceps',
+        equipment: 'Dumbbells + Flat Bench',
+        targetSets: 3,
+        targetReps: '8-10',
+        restSec: 150,
+        cue: 'Pinch shoulder blades into the flat bench, tuck elbows ~45°, and press smoothly without clanking.',
+        shortUrl: 'https://www.youtube.com/shorts/WbCEvFA0NJs',
+        steps: [
+          {
+            phase: 'Setup & Scapula Lock',
+            title: 'Pinch Shoulder Blades & Plant Feet',
+            desc: 'Lie back on the flat bench with feet planted firmly on the floor. Pinch your shoulder blades together and down into the pad, holding dumbbells above shoulders.',
+            cue: 'Maintain a slight natural arch in your lower back while glutes stay on the bench.',
+            pose: 'bench_1'
+          },
+          {
+            phase: 'Lowering (Eccentric)',
+            title: 'Lower Slowly with 45° Elbow Tuck',
+            desc: 'Inhale and lower the dumbbells for 3 seconds until wrists stack directly over elbows and upper arms align parallel to the floor.',
+            cue: 'Tuck elbows ~45° from your torso (arrow shape, not a wide 90° T-shape).',
+            pose: 'bench_2'
+          },
+          {
+            phase: 'Press (Concentric)',
+            title: 'Press Up & Slightly Inward',
+            desc: 'Exhale and press the dumbbells up in a slight arc over mid-chest, squeezing your pecs together without banging the weights at the top.',
+            cue: 'Keep shoulder blades pinned down—do not round shoulders forward at lockout.',
+            pose: 'bench_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Protect Your Rotator Cuff',
+            desc: 'Avoid flaring elbows out to 90° or dropping dumbbells way below bench level, which stresses the anterior shoulder capsule.',
+            cue: 'Forearms remain vertical from every angle at the bottom of every rep.',
+            pose: 'bench_4'
+          }
+        ]
+      },
+      {
+        id: 'wide_lat_pulldown',
+        workout: 'WORKOUT_A',
+        name: 'Wide-Grip Lat Pulldowns',
+        muscles: 'Lats • Upper Back • Teres Major',
+        equipment: 'Lat Pulldown Machine',
+        targetSets: 3,
+        targetReps: '10-12',
+        restSec: 120,
+        cue: 'Grip ~1.5× shoulder width, depress shoulders away from ears, and drive elbows down toward your hips.',
+        shortUrl: 'https://www.youtube.com/shorts/bNmvKpJSWKM',
+        steps: [
+          {
+            phase: 'Setup & Grip',
+            title: 'Lock Thighs & Depress Shoulders',
+            desc: 'Adjust the thigh pad snugly over your legs. Grab the bar ~1.5× shoulder width with an overhand grip, lift your chest, and pull shoulders down away from ears.',
+            cue: 'Lean back slightly (~10–15°) so the bar clears your face cleanly.',
+            pose: 'lat_wide_1'
+          },
+          {
+            phase: 'Pull (Concentric)',
+            title: 'Drive Elbows Toward Hips to Upper Chest',
+            desc: 'Exhale and pull the bar down to your upper collarbone by driving your elbows straight down toward your pockets, squeezing shoulder blades together.',
+            cue: 'Think of your hands as hooks—pull with your elbows, not your biceps.',
+            pose: 'lat_wide_2'
+          },
+          {
+            phase: 'Control (Eccentric)',
+            title: 'Slow 2–3s Return to Full Overhead Stretch',
+            desc: 'Inhale and control the bar back up until your arms reach full overhead extension and your lats stretch fully without letting the weight stack slam.',
+            cue: 'Keep your torso angle steady—do not rock backward to use momentum.',
+            pose: 'lat_wide_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Never Pull Behind the Neck',
+            desc: 'Always pull in front of your face to your upper chest. Pulling behind the neck forces extreme shoulder rotation and neck strain.',
+            cue: 'Stop the bar at collarbone height—pulling lower rolls shoulders forward.',
+            pose: 'lat_wide_4'
+          }
+        ]
+      },
+      {
+        id: 'db_rdl',
+        workout: 'WORKOUT_A',
+        name: 'Dumbbell Romanian Deadlifts (RDLs)',
+        muscles: 'Hamstrings • Glutes • Erectors',
+        equipment: 'Dumbbells',
+        targetSets: 3,
+        targetReps: '10-12',
+        restSec: 120,
+        cue: 'Keep a soft 15° knee bend, push hips straight back with a flat spine, and slide dumbbells down to mid-shin.',
+        shortUrl: 'https://www.youtube.com/shorts/hu3jRvTc_po',
+        steps: [
+          {
+            phase: 'Setup & Brace',
+            title: 'Soft Knee Unlock & Lat Engagement',
+            desc: 'Stand hip-width apart holding dumbbells in front of your thighs. Unlock knees to a fixed ~15° bend and pull shoulders back ("put lats in pockets").',
+            cue: 'Your knee angle stays frozen throughout the entire set—this is a hip hinge, not a squat.',
+            pose: 'rdl_1'
+          },
+          {
+            phase: 'Hip Hinge (Eccentric)',
+            title: 'Push Hips Straight Back Until Deep Stretch',
+            desc: 'Inhale and push your hips straight backward (like closing a car door with your glutes) while dumbbells slide close along your thighs to mid-shin.',
+            cue: 'Stop lowering the moment your hips stop moving backward—usually just below the knees.',
+            pose: 'rdl_2'
+          },
+          {
+            phase: 'Hip Extension (Concentric)',
+            title: 'Drive Hips Forward & Squeeze Glutes',
+            desc: 'Exhale, push your feet into the floor, and snap your hips forward by contracting your glutes and hamstrings until standing tall.',
+            cue: 'Stand straight at the top—avoid hyperextending or leaning backward.',
+            pose: 'rdl_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Keep Spine Neutral & Weights Close',
+            desc: 'Never let the dumbbells drift forward away from your legs or allow your upper/lower back to round in order to touch the floor.',
+            cue: 'Keep chin tucked in line with your spine rather than craning your neck up.',
+            pose: 'rdl_4'
+          }
+        ]
+      },
+      {
+        id: 'db_lateral_raises',
+        workout: 'WORKOUT_A',
+        name: 'Dumbbell Lateral Raises',
+        muscles: 'Lateral (Side) Deltoids',
+        equipment: 'Light Dumbbells',
+        targetSets: 3,
+        targetReps: '12-15',
+        restSec: 75,
+        cue: 'Lean forward ~10°, sweep dumbbells out in the scapular plane (~30° forward) to shoulder height.',
+        shortUrl: 'https://www.youtube.com/shorts/Kl3LEzQ5Zqs',
+        steps: [
+          {
+            phase: 'Setup & Torso Angle',
+            title: 'Slight Forward Lean & Soft Elbows',
+            desc: 'Stand tall with dumbbells resting slightly in front of your thighs, knees unlocked, a ~10° forward torso lean, and a fixed soft bend in your elbows.',
+            cue: 'Keep shoulders depressed down away from your ears before lifting.',
+            pose: 'latraise_1'
+          },
+          {
+            phase: 'Raise (Concentric)',
+            title: 'Sweep Out to Shoulder Height in Scapular Plane',
+            desc: 'Exhale and sweep the dumbbells out to your sides (~30° forward of your torso) until wrists, elbows, and shoulders form a horizontal line.',
+            cue: 'Lead with your elbows and reach outward toward the side walls.',
+            pose: 'latraise_2'
+          },
+          {
+            phase: 'Lowering (Eccentric)',
+            title: 'Resist Gravity for 2–3 Seconds',
+            desc: 'Inhale and lower the dumbbells slowly back to your thighs under full control, stopping just before resting on your legs to keep tension.',
+            cue: 'Control the descent—do not let weights drop rapidly.',
+            pose: 'latraise_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Eliminate Trap Shrugging & Hip Swing',
+            desc: 'If you have to swing your hips or shrug your shoulders toward your ears to get the weights up, drop to a lighter dumbbell pair.',
+            cue: 'Keep palms flat/level with the floor—do not aggressively tilt thumbs down.',
+            pose: 'latraise_4'
+          }
+        ]
+      },
+      {
+        id: 'overhead_tricep_ext',
+        workout: 'WORKOUT_A',
+        name: 'Overhead Dumbbell Tricep Extensions',
+        muscles: 'Triceps (Long Head Focus)',
+        equipment: '1 Dumbbell + Flat Bench',
+        targetSets: 3,
+        targetReps: '10-12',
+        restSec: 75,
+        cue: 'Sit tall on the flat bench with braced abs, pin upper arms beside ears, and lower behind head.',
+        shortUrl: 'https://www.youtube.com/shorts/b_r_LW4HEcM',
+        steps: [
+          {
+            phase: 'Setup on Flat Bench',
+            title: 'Sit Upright, Brace Core & Lock Overhead',
+            desc: 'Sit tall on the flat bench with feet planted and abs braced tight so your ribs stay down. Cup the top plate of one dumbbell overhead with both hands.',
+            cue: 'Pin your upper arms vertical right beside your ears.',
+            pose: 'tricep_1'
+          },
+          {
+            phase: 'Lowering (Eccentric)',
+            title: 'Bend Only at Elbows for Deep Stretch',
+            desc: 'Inhale and lower the dumbbell slowly behind your head until your forearms pass parallel and you feel a deep stretch along the back of your upper arms.',
+            cue: 'Keep elbows pointing upward—prevent them from flaring wide.',
+            pose: 'tricep_2'
+          },
+          {
+            phase: 'Extension (Concentric)',
+            title: 'Extend Elbows to Overhead Lockout',
+            desc: 'Exhale and contract your triceps to press the dumbbell straight back up overhead without moving your upper arms or arching your lower back.',
+            cue: 'Squeeze triceps hard for 1 second at full extension.',
+            pose: 'tricep_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Prevent Rib Flare & Elbow Drift',
+            desc: 'Because you are on a flat bench without a backrest, keep your abs braced tightly so your lower back does not arch when the weight drops behind your head.',
+            cue: 'Only your elbow joint moves—shoulder joint stays locked in place.',
+            pose: 'tricep_4'
+          }
+        ]
+      },
+
+      // ---------------- WORKOUT B: Vertical Pull & Hinge (Flat-Bench Adapted) ----------------
+      {
+        id: 'bulgarian_split_squats',
+        workout: 'WORKOUT_B',
+        name: 'Dumbbell Bulgarian Split Squats',
+        muscles: 'Quads • Glutes • Adductors',
+        equipment: 'Dumbbells + Flat Bench',
+        targetSets: 3,
+        targetReps: '8-10 / leg',
+        restSec: 150,
+        cue: 'Rest back foot laces on the flat bench, lean torso slightly forward, and drop back knee straight down.',
+        shortUrl: 'https://www.youtube.com/shorts/or1frhkjBDc',
+        steps: [
+          {
+            phase: 'Setup & Foot Distance',
+            title: 'Place Back Laces on Flat Bench',
+            desc: 'Stand ~2 feet in front of the flat bench holding dumbbells at your sides. Rest the top (laces) of your rear foot gently on the bench pad.',
+            cue: 'Keep feet hip-width apart (like train tracks, not a tightrope) for rock-solid balance.',
+            pose: 'bss_1'
+          },
+          {
+            phase: 'Lowering (Eccentric)',
+            title: 'Drop Back Knee Straight Down',
+            desc: 'Inhale, hinge your torso slightly forward (~15°), and lower your back knee straight toward the floor until your front thigh reaches parallel.',
+            cue: '80% of your weight stays on your front foot—rear foot is just a kickstand.',
+            pose: 'bss_2'
+          },
+          {
+            phase: 'Drive (Concentric)',
+            title: 'Drive Through Front Mid-Foot & Heel',
+            desc: 'Exhale and push forcefully through your front heel and mid-foot to rise back to the starting position without locking your knee abruptly.',
+            cue: 'Keep front knee aligned over your 2nd/3rd toes throughout.',
+            pose: 'bss_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Fix Stance Too Short or Too Long',
+            desc: 'If your front heel lifts at the bottom, step your front foot 2 inches further forward. If your hip flexor feels strained, step slightly closer.',
+            cue: 'Complete all reps on your weaker leg first, then match on the stronger leg.',
+            pose: 'bss_4'
+          }
+        ]
+      },
+      {
+        id: 'flat_db_flyes',
+        workout: 'WORKOUT_B',
+        name: 'Flat Dumbbell Chest Flyes',
+        muscles: 'Pectorals (Stretch & Adduction)',
+        equipment: 'Dumbbells + Flat Bench',
+        targetSets: 3,
+        targetReps: '10-12',
+        restSec: 120,
+        cue: 'Maintain a fixed 15–20° soft elbow bend; open arms wide to torso level, then squeeze together.',
+        shortUrl: 'https://www.youtube.com/shorts/rk8YayRoTRQ',
+        steps: [
+          {
+            phase: 'Setup on Flat Bench',
+            title: 'Neutral Grip & Fixed 15° Soft Elbow Bend',
+            desc: 'Lie on the flat bench with shoulder blades pinched together. Hold dumbbells directly above your chest with palms facing each other and a slight bend in elbows.',
+            cue: 'Lock that slight elbow angle in place—do not turn the flye into a press.',
+            pose: 'fly_1'
+          },
+          {
+            phase: 'Opening (Eccentric)',
+            title: 'Open Arms in Wide Arc to Torso Level',
+            desc: 'Inhale and lower the dumbbells out to your sides in a wide "barrel-hugging" arc until your elbows reach parallel with the flat bench.',
+            cue: 'Stop when upper arms align with your torso to feel a deep chest stretch.',
+            pose: 'fly_2'
+          },
+          {
+            phase: 'Squeeze (Concentric)',
+            title: 'Hug Weights Back Over Chest',
+            desc: 'Exhale and bring your biceps together to sweep the dumbbells back up in the same wide arc, stopping just shy of touching to keep pec tension.',
+            cue: 'Focus on squeezing your chest rather than pushing with your hands.',
+            pose: 'fly_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Never Drop Elbows Below Bench',
+            desc: 'Dropping the dumbbells far below bench height overstretches the front shoulder joint and biceps tendon without adding extra chest growth.',
+            cue: 'Use controlled moderate weight—momentum ruins pectoral isolation.',
+            pose: 'fly_4'
+          }
+        ]
+      },
+      {
+        id: 'single_arm_db_row',
+        workout: 'WORKOUT_B',
+        name: 'Single-Arm Dumbbell Rows',
+        muscles: 'Lats • Rhomboids • Rear Delts',
+        equipment: 'Dumbbell + Flat Bench',
+        targetSets: 3,
+        targetReps: '10-12 / arm',
+        restSec: 120,
+        cue: 'Brace one hand and knee on the flat bench for a flat spine, and row dumbbell back toward your hip.',
+        shortUrl: 'https://www.youtube.com/shorts/yHqqGd0tXcw',
+        steps: [
+          {
+            phase: '3-Point Bench Setup',
+            title: 'Brace Hand & Knee on Flat Bench',
+            desc: 'Place your left knee and left hand firmly on the flat bench, right foot planted wide on the floor, and torso parallel to the bench with a flat neutral spine.',
+            cue: 'Keep hips and shoulders square to the floor—do not twist open.',
+            pose: 'row_1'
+          },
+          {
+            phase: 'Row (Concentric)',
+            title: 'Pull Dumbbell Back Toward Your Hip',
+            desc: 'Exhale and sweep the dumbbell upward and backward toward your hip pocket until your elbow passes your torso and your lat squeezes tight.',
+            cue: 'Arc the weight toward your hip (not straight up to your chest) to target lats.',
+            pose: 'row_2'
+          },
+          {
+            phase: 'Lowering (Eccentric)',
+            title: 'Lower Slowly to Full Lat Stretch',
+            desc: 'Inhale and lower the dumbbell straight down for 2–3 seconds, allowing your shoulder blade to protract slightly for a full stretch at the bottom.',
+            cue: 'Keep your supporting shoulder strong and pushed away from the bench.',
+            pose: 'row_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Avoid Torso Twisting & Bicep Yanking',
+            desc: 'Do not jerk your torso upward to heave the weight. Keep your elbow tucked close to your ribs and lead the pull with your elbow.',
+            cue: 'Keep your neck neutral by looking down at the bench surface.',
+            pose: 'row_4'
+          }
+        ]
+      },
+      {
+        id: 'standing_db_ohp',
+        workout: 'WORKOUT_B',
+        name: 'Standing Dumbbell Overhead Press',
+        muscles: 'Front & Side Delts • Triceps • Core',
+        equipment: 'Dumbbells',
+        targetSets: 3,
+        targetReps: '8-10',
+        restSec: 120,
+        cue: 'Squeeze glutes and abs to prevent lower-back arch; press dumbbells straight overhead with elbows slightly forward.',
+        shortUrl: 'https://www.youtube.com/shorts/WrQqtezYNn8',
+        steps: [
+          {
+            phase: 'Setup & Core Brace',
+            title: 'Glutes Tight, Ribs Down, Elbows Slightly Forward',
+            desc: 'Stand hip-width apart holding dumbbells at shoulder level. Tuck your elbows ~30° forward (scapular plane) and squeeze your glutes and abs tight.',
+            cue: 'Bracing your glutes locks your pelvis so your lower back cannot arch.',
+            pose: 'ohp_1'
+          },
+          {
+            phase: 'Press (Concentric)',
+            title: 'Press Overhead Until Biceps Align With Ears',
+            desc: 'Exhale and press the dumbbells straight upward until arms extend overhead with biceps aligned beside your ears—do not clank weights.',
+            cue: 'Keep wrists stacked directly above your forearms throughout the press.',
+            pose: 'ohp_2'
+          },
+          {
+            phase: 'Lowering (Eccentric)',
+            title: 'Lower With Control Back to Shoulders',
+            desc: 'Inhale and lower the dumbbells smoothly for 2–3 seconds back to shoulder height while keeping your core braced and elbows slightly forward.',
+            cue: 'Avoid dropping the weights onto your shoulders at the bottom.',
+            pose: 'ohp_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Stop Lower-Back Hyperextension',
+            desc: 'If your ribs flare up and your lower back arches backward as you press, tighten your abs or drop the dumbbell weight slightly.',
+            cue: 'Never use leg bounce unless intentionally performing push presses.',
+            pose: 'ohp_4'
+          }
+        ]
+      },
+      {
+        id: 'close_underhand_pulldown',
+        workout: 'WORKOUT_B',
+        name: 'Close-Grip / Underhand Lat Pulldowns',
+        muscles: 'Lower Lats • Biceps • Mid-Back',
+        equipment: 'Lat Pulldown Machine',
+        targetSets: 3,
+        targetReps: '10-12',
+        restSec: 120,
+        cue: 'Shoulder-width underhand grip; pull bar to upper chest while keeping elbows tucked tightly against ribs.',
+        shortUrl: 'https://www.youtube.com/shorts/7Cjc_aXoQ_I',
+        steps: [
+          {
+            phase: 'Setup & Supinated Grip',
+            title: 'Shoulder-Width Underhand Grip & Chest Up',
+            desc: 'Secure thighs under the pad. Grip the bar at shoulder width with palms facing toward you (supinated), lift your chest, and depress your shoulders.',
+            cue: 'Keep a slight ~10–15° lean back so the bar travels cleanly to your upper chest.',
+            pose: 'lat_close_1'
+          },
+          {
+            phase: 'Pull (Concentric)',
+            title: 'Drive Elbows Straight Down Against Ribs',
+            desc: 'Exhale and pull the bar down to your upper sternum while keeping your elbows tucked close to your sides and driving them behind your torso.',
+            cue: 'Squeeze your lower lats hard at the bottom for 1 full second.',
+            pose: 'lat_close_2'
+          },
+          {
+            phase: 'Return (Eccentric)',
+            title: 'Controlled Ascent to Full Lat Stretch',
+            desc: 'Inhale and let the bar rise slowly for 2–3 seconds until elbows extend fully overhead and lats stretch completely.',
+            cue: 'Keep shoulders from shrugging up into your ears at the top.',
+            pose: 'lat_close_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Don’t Round Shoulders Forward at Bottom',
+            desc: 'Pulling the bar down to your stomach forces your shoulders to roll forward. Stop at upper chest height with your sternum lifted.',
+            cue: 'Maintain a steady torso angle—no swinging backward.',
+            pose: 'lat_close_4'
+          }
+        ]
+      },
+      {
+        id: 'standing_db_curls',
+        workout: 'WORKOUT_B',
+        name: 'Standing Dumbbell Bicep Curls',
+        muscles: 'Biceps Brachii • Brachialis',
+        equipment: 'Dumbbells',
+        targetSets: 3,
+        targetReps: '10-12',
+        restSec: 75,
+        cue: 'Pin elbows beside your ribs without swinging your torso; curl up with palms up and lower for 2–3s.',
+        shortUrl: 'https://www.youtube.com/shorts/MKWBV29S6c0',
+        steps: [
+          {
+            phase: 'Setup & Elbow Pin',
+            title: 'Stand Tall & Pin Elbows at Sides',
+            desc: 'Stand hip-width apart with glutes and core braced, holding dumbbells at your sides with palms facing forward (supinated) and elbows pinned against ribs.',
+            cue: 'Keep shoulders pulled back and down—do not let them roll forward.',
+            pose: 'curl_1'
+          },
+          {
+            phase: 'Curl (Concentric)',
+            title: 'Curl Upward With Pinkies Turned Up',
+            desc: 'Exhale and curl the dumbbells up toward your front shoulders while rotating your pinkies slightly upward for peak bicep contraction.',
+            cue: 'Keep elbows pinned beside your torso—only your forearms move.',
+            pose: 'curl_2'
+          },
+          {
+            phase: 'Lowering (Eccentric)',
+            title: 'Slow 2–3s Descent to Full Extension',
+            desc: 'Inhale and lower the dumbbells slowly all the way down until your triceps lightly engage at the bottom, ensuring full range of motion.',
+            cue: 'Do not cut the bottom half of the rep short.',
+            pose: 'curl_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Eliminate Body Swing & Elbow Drift',
+            desc: 'If your hips thrust forward or your elbows swing way out in front of your ribs to lift the weight, reduce the dumbbell load.',
+            cue: 'Strict control builds far more arm size than heavy swinging.',
+            pose: 'curl_4'
+          }
+        ]
+      },
+
+      // ---------------- OPTIONAL CORE FINISHERS ----------------
+      {
+        id: 'bench_leg_raises',
+        workout: 'CORE',
+        name: 'Flat Bench Lying Leg Raises',
+        muscles: 'Lower Abs • Hip Flexors',
+        equipment: 'Flat Bench',
+        targetSets: 3,
+        targetReps: '12-15',
+        restSec: 60,
+        cue: 'Grip bench behind head, press lower back flat into pad, and curl pelvis slightly at the top.',
+        shortUrl: 'https://www.youtube.com/shorts/5uB0KaoCF9w',
+        steps: [
+          {
+            phase: 'Setup on Flat Bench',
+            title: 'Grip Bench Edges & Flatten Lower Back',
+            desc: 'Lie flat on the bench with tailbone near the edge and hands gripping the bench sides behind your head. Press your lower back flat into the pad.',
+            cue: 'Keep a slight soft bend in your knees if hamstrings feel tight.',
+            pose: 'legraise_1'
+          },
+          {
+            phase: 'Raise & Pelvic Curl',
+            title: 'Lift Legs to 90° & Curl Pelvis Up',
+            desc: 'Exhale and raise your legs smoothly to 90°, then curl your hips/tailbone 2 inches off the bench at the top to fully contract your lower abs.',
+            cue: 'That slight pelvic curl at the top is what shifts work from hip flexors to abs.',
+            pose: 'legraise_2'
+          },
+          {
+            phase: 'Lowering (Eccentric)',
+            title: 'Lower Slowly Until Just Above Bench Level',
+            desc: 'Inhale and lower your legs for 3 seconds, stopping at the exact point before your lower back starts to arch off the bench.',
+            cue: 'Keep lower back glued to the pad throughout.',
+            pose: 'legraise_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Never Arch Lower Back at Bottom',
+            desc: 'If your lower back lifts off the bench when legs near the floor, bend your knees slightly or stop slightly higher.',
+            cue: 'Slow tempo beats fast momentum every time.',
+            pose: 'legraise_4'
+          }
+        ]
+      },
+      {
+        id: 'weighted_db_crunches',
+        workout: 'CORE',
+        name: 'Weighted Dumbbell Crunches',
+        muscles: 'Rectus Abdominis (Upper Abs)',
+        equipment: '1 Dumbbell + Flat Bench / Floor',
+        targetSets: 3,
+        targetReps: '15-20',
+        restSec: 60,
+        cue: 'Hold one dumbbell against upper chest and curl ribcage toward pelvis without pulling your neck.',
+        shortUrl: 'https://www.youtube.com/shorts/G9XfQJPBJVI',
+        steps: [
+          {
+            phase: 'Setup & Dumbbell Hold',
+            title: 'Knees Bent & Dumbbell Held at Upper Chest',
+            desc: 'Lie on the flat bench or floor with knees bent and feet flat. Hold one dumbbell securely against your upper chest with both hands.',
+            cue: 'Keep chin slightly tucked (imagine holding an apple under your chin).',
+            pose: 'crunch_1'
+          },
+          {
+            phase: 'Crunch (Concentric)',
+            title: 'Curl Ribcage Toward Pelvis',
+            desc: 'Exhale forcefully and curl your shoulders and upper back off the surface by bringing your bottom ribs down toward your hip bones.',
+            cue: 'Focus on spinal flexion—you only need to lift your shoulder blades.',
+            pose: 'crunch_2'
+          },
+          {
+            phase: 'Return (Eccentric)',
+            title: 'Lower Slowly With Tension',
+            desc: 'Inhale and uncurl back down for 2 seconds, stopping just before your shoulders completely relax on the pad.',
+            cue: 'Keep continuous tension on your abs between reps.',
+            pose: 'crunch_3'
+          },
+          {
+            phase: 'Common Mistake Fix',
+            title: 'Avoid Neck Strain & Full Sit-Up Momentum',
+            desc: 'Do not yank your head forward or swing the dumbbell up with your arms. Keep the dumbbell pinned tight against your sternum.',
+            cue: 'Exhale all air out at the top of each crunch for maximum ab squeeze.',
+            pose: 'crunch_4'
+          }
+        ]
+      }
+    ];
+
+    const CARDIO_PROTOCOLS = {
+      CARDIO_CYCLE: {
+        title: 'Cardio 1: Stationary Cycle HIIT',
+        subtitle: '25–30 min • Zero joint impact • Sprint Intervals',
+        defaultDuration: 28,
+        steps: [
+          '0–5 min: Warm-up with easy pedaling at low resistance.',
+          '5–25 min: 8–10 rounds of 30s HARD sprint (~8.5/10) + 90s easy recovery spin.',
+          '25–30 min: Cool-down light spinning to bring heart rate down.'
+        ]
+      },
+      CARDIO_ELLIPTICAL: {
+        title: 'Cardio 2: Elliptical Zone 2',
+        subtitle: '35–40 min • Full-body low-impact steady burn',
+        defaultDuration: 35,
+        steps: [
+          '0–5 min: Easy conversational warm-up pace.',
+          '5–30 min: Steady Zone 2 pace (65–75% max HR); actively push & pull handles.',
+          '30–35 min: Gradual cool-down at light resistance.'
+        ]
+      },
+      CARDIO_WALK: {
+        title: 'Cardio 3: Brisk Outdoor Walk',
+        subtitle: '45–60 min • Active recovery & fat-loss burn (Treadmill sub)',
+        defaultDuration: 50,
+        steps: [
+          'Maintain a purposeful brisk pace (5.5–6.5 km/h).',
+          'Lean slightly into natural hills/inclines to engage glutes and calves.',
+          'Great recovery before Monday’s heavy lifting!'
+        ]
+      }
+    };
+
+    const WARMUP_STEPS = [
+      { id: 'w1', label: 'Arm Circles & Shoulder Openers (45 sec)' },
+      { id: 'w2', label: 'Bodyweight Squats & Hip Mobility (15 reps)' },
+      { id: 'w3', label: 'Bodyweight Hip Hinges / Good Mornings (12 reps)' },
+      { id: 'w4', label: 'Light Warm-Up Set of First Compound Lift (10 reps)' }
+    ];
+
+    const MISSED_REASONS = ['Busy / Work', 'Sick / Unwell', 'Extra Soreness', 'Travel', 'Low Energy'];
+
+    // =========================================================================
+    // 2. BIOMECHANICAL VECTOR SVG DIAGRAM ENGINE (100% OFFLINE & ACCURATE)
+    // =========================================================================
+    function renderBiomechanicalDiagram(pose) {
+      const bench = (x = 95, y = 142, w = 170) => `
+        <rect x="${x}" y="${y}" width="${w}" height="11" rx="5" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+        <rect x="${x + 18}" y="${y + 11}" width="8" height="31" rx="2" fill="#475569"/>
+        <rect x="${x + w - 26}" y="${y + 11}" width="8" height="31" rx="2" fill="#475569"/>
+      `;
+      const floor = `<line x1="25" y1="184" x2="335" y2="184" stroke="#334155" stroke-width="2" stroke-linecap="round"/>`;
+      const arrowUp = (x, y1, y2, color = '#10b981') => `
+        <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>
+        <polyline points="${x - 5},${y2 + 6} ${x},${y2} ${x + 5},${y2 + 6}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+      const arrowDown = (x, y1, y2, color = '#f59e0b') => `
+        <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>
+        <polyline points="${x - 5},${y2 - 6} ${x},${y2} ${x + 5},${y2 - 6}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      `;
+      const tag = (x, y, text, color = '#34d399') => `
+        <rect x="${x}" y="${y}" width="${text.length * 6.3 + 14}" height="20" rx="6" fill="rgba(15,23,42,0.9)" stroke="${color}" stroke-width="1"/>
+        <text x="${x + 7}" y="${y + 13}" fill="${color}" font-size="10" font-weight="800" font-family="-apple-system, sans-serif">${text}</text>
+      `;
+      const db = (cx, cy, angle = 0) => `
+        <g transform="translate(${cx},${cy}) rotate(${angle})">
+          <rect x="-13" y="-3" width="26" height="6" rx="2" fill="#94a3b8"/>
+          <rect x="-15" y="-8" width="6" height="16" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+          <rect x="9" y="-8" width="6" height="16" rx="2" fill="#e2e8f0" stroke="#475569" stroke-width="1"/>
+        </g>
+      `;
+      const joint = (x, y, r = 4.5, fill = '#34d399') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#0b0f19" stroke-width="1.5"/>`;
+
+      const scenes = {
+        // --- GOBLET SQUATS ---
+        goblet_1: `${floor}
+          <circle cx="172" cy="44" r="11" fill="#cbd5e1"/>
+          <line x1="172" y1="55" x2="170" y2="108" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <line x1="170" y1="108" x2="174" y2="146" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="174" y1="146" x2="170" y2="182" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="172,64 185,84 192,70" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(195, 68, 90)}
+          ${joint(170, 108)} ${joint(174, 146)}
+          ${tag(212, 56, 'DB at Sternum', '#34d399')}
+          ${tag(212, 134, 'Shoulder-Width Stance', '#38bdf8')}`,
+        goblet_2: `${floor}
+          <circle cx="164" cy="84" r="11" fill="#cbd5e1"/>
+          <line x1="164" y1="95" x2="152" y2="144" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <line x1="152" y1="144" x2="194" y2="144" stroke="#10b981" stroke-width="7.5" stroke-linecap="round"/>
+          <line x1="194" y1="144" x2="184" y2="182" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="164,102 180,122 185,106" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(188, 104, 90)}
+          ${arrowDown(126, 95, 142, '#f59e0b')}
+          ${joint(152, 144, 5, '#f59e0b')} ${joint(194, 144, 5, '#34d399')}
+          ${tag(210, 98, 'Torso Upright', '#34d399')}
+          ${tag(210, 134, 'Below Parallel', '#f59e0b')}`,
+        goblet_3: `${floor}
+          <circle cx="172" cy="46" r="11" fill="#cbd5e1"/>
+          <line x1="172" y1="57" x2="170" y2="108" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <line x1="170" y1="108" x2="174" y2="146" stroke="#10b981" stroke-width="7.5" stroke-linecap="round"/>
+          <line x1="174" y1="146" x2="170" y2="182" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="172,65 186,84 192,70" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(195, 68, 90)}
+          ${arrowUp(134, 144, 94, '#10b981')}
+          ${joint(170, 108)} ${joint(174, 146)}
+          ${tag(208, 102, 'Drive Through Mid-Foot', '#34d399')}`,
+        goblet_4: `${floor}
+          <circle cx="164" cy="84" r="11" fill="#cbd5e1"/>
+          <line x1="164" y1="95" x2="152" y2="144" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <line x1="152" y1="144" x2="194" y2="144" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>
+          <line x1="194" y1="144" x2="184" y2="182" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="164,102 180,122 185,106" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(188, 104, 90)}
+          ${joint(184, 182, 5, '#34d399')}
+          ${tag(205, 86, 'Neutral Spine', '#34d399')}
+          ${tag(205, 162, 'Heels Flat on Floor', '#fbbf24')}`,
+
+        // --- FLAT DUMBBELL BENCH PRESS ---
+        bench_1: `${floor}${bench(85, 134, 185)}
+          <circle cx="106" cy="122" r="10" fill="#cbd5e1"/>
+          <line x1="116" y1="126" x2="196" y2="126" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="196,126 232,126 238,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="138" y1="124" x2="138" y2="74" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+          ${db(138, 70, 0)}
+          ${joint(138, 124, 5, '#34d399')}
+          ${tag(165, 62, 'Scapula Pinched to Bench', '#34d399')}
+          ${tag(246, 152, 'Feet Planted', '#38bdf8')}`,
+        bench_2: `${floor}${bench(85, 134, 185)}
+          <circle cx="106" cy="122" r="10" fill="#cbd5e1"/>
+          <line x1="116" y1="126" x2="196" y2="126" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="196,126 232,126 238,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="138,124 148,140 148,104" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(148, 100, 0)}
+          ${arrowDown(174, 72, 104, '#f59e0b')}
+          ${joint(148, 140, 5, '#f59e0b')}
+          ${tag(185, 76, 'Elbows Tucked 45°', '#f59e0b')}`,
+        bench_3: `${floor}${bench(85, 134, 185)}
+          <circle cx="106" cy="122" r="10" fill="#cbd5e1"/>
+          <line x1="116" y1="126" x2="196" y2="126" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="196,126 232,126 238,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="138" y1="124" x2="138" y2="72" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+          ${db(138, 68, 0)}
+          ${arrowUp(174, 106, 70, '#10b981')}
+          ${tag(185, 76, 'Press Smoothly Over Chest', '#34d399')}`,
+        bench_4: `${floor}${bench(85, 134, 185)}
+          <circle cx="106" cy="122" r="10" fill="#cbd5e1"/>
+          <line x1="116" y1="126" x2="196" y2="126" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="196,126 232,126 238,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="138,124 148,136 148,102" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(148, 98, 0)}
+          ${joint(148, 136, 5, '#34d399')}
+          ${tag(172, 82, 'Forearms Vertical • No 90° Flare', '#fbbf24')}`,
+
+        // --- WIDE-GRIP LAT PULLDOWNS ---
+        lat_wide_1: `${floor}
+          <line x1="184" y1="16" x2="184" y2="48" stroke="#64748b" stroke-width="2.5"/>
+          <line x1="158" y1="48" x2="210" y2="48" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="148" y="142" width="44" height="9" rx="4" fill="#334155"/>
+          <line x1="170" y1="151" x2="170" y2="184" stroke="#475569" stroke-width="7"/>
+          <rect x="178" y="122" width="24" height="8" rx="4" fill="#64748b"/>
+          <circle cx="160" cy="84" r="10" fill="#cbd5e1"/>
+          <line x1="162" y1="94" x2="168" y2="138" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="168,138 194,138 196,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="163,98 175,70 184,48" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${tag(216, 40, '1.5× Shoulder Grip', '#34d399')}
+          ${tag(212, 114, 'Thighs Locked Under Pad', '#38bdf8')}`,
+        lat_wide_2: `${floor}
+          <line x1="184" y1="16" x2="184" y2="96" stroke="#64748b" stroke-width="2.5"/>
+          <line x1="158" y1="96" x2="210" y2="96" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="148" y="142" width="44" height="9" rx="4" fill="#334155"/>
+          <line x1="170" y1="151" x2="170" y2="184" stroke="#475569" stroke-width="7"/>
+          <rect x="178" y="122" width="24" height="8" rx="4" fill="#64748b"/>
+          <circle cx="156" cy="85" r="10" fill="#cbd5e1"/>
+          <line x1="159" y1="95" x2="168" y2="138" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="168,138 194,138 196,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="161,100 156,122 184,96" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${arrowDown(222, 54, 96, '#10b981')}
+          ${joint(156, 122, 5, '#34d399')}
+          ${tag(232, 68, 'Elbows to Hips', '#34d399')}`,
+        lat_wide_3: `${floor}
+          <line x1="184" y1="16" x2="184" y2="52" stroke="#64748b" stroke-width="2.5"/>
+          <line x1="158" y1="52" x2="210" y2="52" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="148" y="142" width="44" height="9" rx="4" fill="#334155"/>
+          <line x1="170" y1="151" x2="170" y2="184" stroke="#475569" stroke-width="7"/>
+          <circle cx="160" cy="84" r="10" fill="#cbd5e1"/>
+          <line x1="162" y1="94" x2="168" y2="138" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="168,138 194,138 196,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="163,98 175,72 184,52" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${arrowUp(222, 92, 52, '#f59e0b')}
+          ${tag(232, 64, 'Slow 3s Stretch', '#f59e0b')}`,
+        lat_wide_4: `${floor}
+          <line x1="184" y1="16" x2="184" y2="96" stroke="#64748b" stroke-width="2.5"/>
+          <line x1="158" y1="96" x2="210" y2="96" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="148" y="142" width="44" height="9" rx="4" fill="#334155"/>
+          <line x1="170" y1="151" x2="170" y2="184" stroke="#475569" stroke-width="7"/>
+          <circle cx="156" cy="85" r="10" fill="#cbd5e1"/>
+          <line x1="159" y1="95" x2="168" y2="138" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="168,138 194,138 196,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="161,100 156,122 184,96" fill="none" stroke="#10b981" stroke-width="5.5" stroke-linecap="round"/>
+          ${tag(216, 86, 'Pull to Collarbone • In Front', '#fbbf24')}`,
+
+        // --- DUMBBELL ROMANIAN DEADLIFTS ---
+        rdl_1: `${floor}
+          <circle cx="174" cy="42" r="10" fill="#cbd5e1"/>
+          <line x1="174" y1="52" x2="172" y2="104" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <line x1="172" y1="104" x2="177" y2="144" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="177" y1="144" x2="173" y2="182" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="174" y1="62" x2="182" y2="108" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(182, 111, 0)}
+          ${joint(177, 144, 5, '#38bdf8')}
+          ${tag(198, 134, 'Soft 15° Knee Bend', '#38bdf8')}`,
+        rdl_2: `${floor}
+          <circle cx="204" cy="86" r="10" fill="#cbd5e1"/>
+          <line x1="196" y1="93" x2="146" y2="112" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <line x1="146" y1="112" x2="168" y2="146" stroke="#10b981" stroke-width="7.5" stroke-linecap="round"/>
+          <line x1="168" y1="146" x2="166" y2="182" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="192" y1="96" x2="182" y2="152" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(182, 155, 0)}
+          <line x1="172" y1="112" x2="136" y2="112" stroke="#f59e0b" stroke-width="2.5"/>
+          <polyline points="142,107 136,112 142,117" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
+          ${joint(146, 112, 5, '#f59e0b')}
+          ${tag(78, 86, 'Hips Back', '#f59e0b')}
+          ${tag(200, 145, 'Mid-Shin Stretch', '#34d399')}`,
+        rdl_3: `${floor}
+          <circle cx="174" cy="42" r="10" fill="#cbd5e1"/>
+          <line x1="174" y1="52" x2="172" y2="104" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <line x1="172" y1="104" x2="177" y2="144" stroke="#10b981" stroke-width="7.5" stroke-linecap="round"/>
+          <line x1="177" y1="144" x2="173" y2="182" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="174" y1="62" x2="182" y2="108" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(182, 111, 0)}
+          <line x1="142" y1="104" x2="166" y2="104" stroke="#10b981" stroke-width="2.5"/>
+          <polyline points="160,99 166,104 160,109" fill="none" stroke="#10b981" stroke-width="2.5"/>
+          ${tag(198, 96, 'Drive Hips & Squeeze Glutes', '#34d399')}`,
+        rdl_4: `${floor}
+          <circle cx="204" cy="86" r="10" fill="#cbd5e1"/>
+          <line x1="196" y1="93" x2="146" y2="112" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <line x1="146" y1="112" x2="168" y2="146" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="168" y1="146" x2="166" y2="182" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="192" y1="96" x2="180" y2="152" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(180, 155, 0)}
+          ${tag(195, 72, 'Flat Spine • Weights Close', '#fbbf24')}`,
+
+        // --- DUMBBELL LATERAL RAISES (FRONT VIEW) ---
+        latraise_1: `${floor}
+          <circle cx="180" cy="42" r="10" fill="#cbd5e1"/>
+          <rect x="166" y="56" width="28" height="50" rx="10" fill="#cbd5e1"/>
+          <line x1="172" y1="106" x2="170" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="188" y1="106" x2="190" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="166" y1="62" x2="156" y2="108" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="194" y1="62" x2="204" y2="108" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(155, 111, 0)} ${db(205, 111, 0)}
+          ${tag(216, 56, 'Shoulders Down', '#34d399')}`,
+        latraise_2: `${floor}
+          <circle cx="180" cy="42" r="10" fill="#cbd5e1"/>
+          <rect x="166" y="56" width="28" height="50" rx="10" fill="#cbd5e1"/>
+          <line x1="172" y1="106" x2="170" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="188" y1="106" x2="190" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="166" y1="62" x2="112" y2="64" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+          <line x1="194" y1="62" x2="248" y2="64" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+          ${db(106, 64, 0)} ${db(254, 64, 0)}
+          ${arrowUp(92, 102, 72, '#10b981')} ${arrowUp(268, 102, 72, '#10b981')}
+          ${tag(124, 16, 'Raise to Shoulder Height', '#34d399')}`,
+        latraise_3: `${floor}
+          <circle cx="180" cy="42" r="10" fill="#cbd5e1"/>
+          <rect x="166" y="56" width="28" height="50" rx="10" fill="#cbd5e1"/>
+          <line x1="172" y1="106" x2="170" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="188" y1="106" x2="190" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="166" y1="62" x2="132" y2="92" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+          <line x1="194" y1="62" x2="228" y2="92" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+          ${db(128, 95, 0)} ${db(232, 95, 0)}
+          ${arrowDown(112, 68, 98, '#f59e0b')}
+          ${tag(212, 114, 'Slow 3s Lowering', '#f59e0b')}`,
+        latraise_4: `${floor}
+          <circle cx="180" cy="42" r="10" fill="#cbd5e1"/>
+          <rect x="166" y="56" width="28" height="50" rx="10" fill="#cbd5e1"/>
+          <line x1="172" y1="106" x2="170" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="188" y1="106" x2="190" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="166" y1="62" x2="114" y2="64" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+          <line x1="194" y1="62" x2="246" y2="64" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+          ${db(108, 64, 0)} ${db(252, 64, 0)}
+          ${tag(112, 16, 'No Trap Shrug • Lead w/ Elbows', '#fbbf24')}`,
+
+        // --- OVERHEAD DUMBBELL TRICEP EXTENSIONS (ON FLAT BENCH) ---
+        tricep_1: `${floor}${bench(125, 142, 110)}
+          <circle cx="176" cy="82" r="10" fill="#cbd5e1"/>
+          <line x1="176" y1="92" x2="176" y2="136" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="176,136 204,136 206,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="176" y1="96" x2="176" y2="42" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+          ${db(176, 38, 90)}
+          ${tag(202, 46, 'Upper Arms Pinned Vertical', '#34d399')}`,
+        tricep_2: `${floor}${bench(125, 142, 110)}
+          <circle cx="176" cy="82" r="10" fill="#cbd5e1"/>
+          <line x1="176" y1="92" x2="176" y2="136" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="176,136 204,136 206,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="176,96 176,56 154,84" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(152, 87, 45)}
+          ${arrowDown(134, 54, 86, '#f59e0b')}
+          ${joint(176, 56, 5, '#f59e0b')}
+          ${tag(66, 98, 'Deep Stretch Behind Head', '#f59e0b')}`,
+        tricep_3: `${floor}${bench(125, 142, 110)}
+          <circle cx="176" cy="82" r="10" fill="#cbd5e1"/>
+          <line x1="176" y1="92" x2="176" y2="136" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="176,136 204,136 206,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="176" y1="96" x2="176" y2="40" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+          ${db(176, 36, 90)}
+          ${arrowUp(146, 78, 40, '#10b981')}
+          ${tag(198, 44, 'Extend & Squeeze Triceps', '#34d399')}`,
+        tricep_4: `${floor}${bench(125, 142, 110)}
+          <circle cx="176" cy="82" r="10" fill="#cbd5e1"/>
+          <line x1="176" y1="92" x2="176" y2="136" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="176,136 204,136 206,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="176,96 176,56 156,82" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+          ${db(154, 85, 45)}
+          ${tag(196, 102, 'Brace Abs • No Rib Flare', '#fbbf24')}`,
+
+        // --- BULGARIAN SPLIT SQUATS ---
+        bss_1: `${floor}${bench(70, 142, 85)}
+          <circle cx="192" cy="46" r="10" fill="#cbd5e1"/>
+          <line x1="192" y1="56" x2="188" y2="108" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="188,108 196,146 194,182" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <polyline points="188,108 158,144 134,140" fill="none" stroke="#64748b" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="190" y1="64" x2="192" y2="112" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(192, 115, 0)}
+          ${joint(134, 140, 4.5, '#38bdf8')}
+          ${tag(56, 114, 'Back Laces on Bench', '#38bdf8')}`,
+        bss_2: `${floor}${bench(70, 142, 85)}
+          <circle cx="198" cy="78" r="10" fill="#cbd5e1"/>
+          <line x1="195" y1="88" x2="178" y2="136" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="178,136 218,136 214,182" fill="none" stroke="#10b981" stroke-width="7.5" stroke-linecap="round"/>
+          <polyline points="178,136 162,172 134,140" fill="none" stroke="#64748b" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="192" y1="94" x2="192" y2="142" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(192, 145, 0)}
+          ${arrowDown(154, 128, 168, '#f59e0b')}
+          ${tag(212, 88, 'Drop Back Knee Straight Down', '#f59e0b')}`,
+        bss_3: `${floor}${bench(70, 142, 85)}
+          <circle cx="192" cy="46" r="10" fill="#cbd5e1"/>
+          <line x1="192" y1="56" x2="188" y2="108" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="188,108 196,146 194,182" fill="none" stroke="#10b981" stroke-width="7.5" stroke-linecap="round"/>
+          <polyline points="188,108 158,144 134,140" fill="none" stroke="#64748b" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="190" y1="64" x2="192" y2="112" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(192, 115, 0)}
+          ${arrowUp(234, 154, 102, '#10b981')}
+          ${tag(214, 72, 'Drive Front Heel', '#34d399')}`,
+        bss_4: `${floor}${bench(70, 142, 85)}
+          <circle cx="198" cy="78" r="10" fill="#cbd5e1"/>
+          <line x1="195" y1="88" x2="178" y2="136" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="178,136 218,136 214,182" fill="none" stroke="#10b981" stroke-width="7.5" stroke-linecap="round"/>
+          <polyline points="178,136 162,172 134,140" fill="none" stroke="#64748b" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="192" y1="94" x2="192" y2="142" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(192, 145, 0)}
+          ${joint(214, 182, 5, '#34d399')}
+          ${tag(224, 152, 'Front Heel Flat', '#fbbf24')}`,
+
+        // --- FLAT DUMBBELL CHEST FLYES (HEAD-ON BENCH VIEW) ---
+        fly_1: `${floor}
+          <rect x="158" y="128" width="44" height="14" rx="5" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="180" y1="142" x2="180" y2="184" stroke="#475569" stroke-width="8"/>
+          <circle cx="180" cy="106" r="11" fill="#cbd5e1"/>
+          <rect x="156" y="114" width="48" height="14" rx="7" fill="#cbd5e1"/>
+          <polyline points="158,118 154,90 164,66" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          <polyline points="202,118 206,90 196,66" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(164, 62, 90)} ${db(196, 62, 90)}
+          ${tag(112, 26, 'Palms Facing • Soft 15° Elbow', '#34d399')}`,
+        fly_2: `${floor}
+          <rect x="158" y="128" width="44" height="14" rx="5" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="180" y1="142" x2="180" y2="184" stroke="#475569" stroke-width="8"/>
+          <circle cx="180" cy="106" r="11" fill="#cbd5e1"/>
+          <rect x="156" y="114" width="48" height="14" rx="7" fill="#10b981"/>
+          <polyline points="158,118 122,124 98,108" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          <polyline points="202,118 238,124 262,108" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(94, 105, 65)} ${db(266, 105, -65)}
+          ${tag(112, 48, 'Open Wide to Torso Level', '#f59e0b')}`,
+        fly_3: `${floor}
+          <rect x="158" y="128" width="44" height="14" rx="5" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="180" y1="142" x2="180" y2="184" stroke="#475569" stroke-width="8"/>
+          <circle cx="180" cy="106" r="11" fill="#cbd5e1"/>
+          <rect x="156" y="114" width="48" height="14" rx="7" fill="#10b981"/>
+          <polyline points="158,118 152,90 164,66" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          <polyline points="202,118 208,90 196,66" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(164, 62, 90)} ${db(196, 62, 90)}
+          ${tag(116, 26, 'Hug Arc Together • Squeeze Pecs', '#34d399')}`,
+        fly_4: `${floor}
+          <rect x="158" y="128" width="44" height="14" rx="5" fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="180" y1="142" x2="180" y2="184" stroke="#475569" stroke-width="8"/>
+          <circle cx="180" cy="106" r="11" fill="#cbd5e1"/>
+          <rect x="156" y="114" width="48" height="14" rx="7" fill="#cbd5e1"/>
+          <polyline points="158,118 122,124 98,108" fill="none" stroke="#10b981" stroke-width="5.5" stroke-linecap="round"/>
+          <polyline points="202,118 238,124 262,108" fill="none" stroke="#10b981" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="75" y1="126" x2="285" y2="126" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 4"/>
+          ${tag(98, 46, 'Stop Elbows at Bench Plane', '#fbbf24')}`,
+
+        // --- SINGLE-ARM DUMBBELL ROWS ---
+        row_1: `${floor}${bench(85, 134, 155)}
+          <circle cx="232" cy="86" r="10" fill="#cbd5e1"/>
+          <line x1="222" y1="90" x2="152" y2="96" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <line x1="214" y1="93" x2="216" y2="134" stroke="#94a3b8" stroke-width="5.5" stroke-linecap="round"/>
+          <polyline points="152,96 148,134 122,134" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="152,96 168,140 166,182" fill="none" stroke="#64748b" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="206" y1="94" x2="206" y2="154" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+          ${db(206, 157, 0)}
+          ${tag(92, 64, 'Flat Spine • Hand & Knee Braced', '#38bdf8')}`,
+        row_2: `${floor}${bench(85, 134, 155)}
+          <circle cx="232" cy="86" r="10" fill="#cbd5e1"/>
+          <line x1="222" y1="90" x2="152" y2="96" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <line x1="214" y1="93" x2="216" y2="134" stroke="#94a3b8" stroke-width="5.5" stroke-linecap="round"/>
+          <polyline points="152,96 148,134 122,134" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="152,96 168,140 166,182" fill="none" stroke="#64748b" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="206,94 176,74 178,108" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(178, 111, 0)}
+          ${arrowUp(244, 152, 108, '#10b981')}
+          ${joint(176, 74, 5, '#34d399')}
+          ${tag(112, 42, 'Row Back Toward Hip', '#34d399')}`,
+        row_3: `${floor}${bench(85, 134, 155)}
+          <circle cx="232" cy="86" r="10" fill="#cbd5e1"/>
+          <line x1="222" y1="90" x2="152" y2="96" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <line x1="214" y1="93" x2="216" y2="134" stroke="#94a3b8" stroke-width="5.5" stroke-linecap="round"/>
+          <polyline points="152,96 148,134 122,134" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="152,96 168,140 166,182" fill="none" stroke="#64748b" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="206" y1="98" x2="206" y2="158" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+          ${db(206, 161, 0)}
+          ${arrowDown(244, 110, 156, '#f59e0b')}
+          ${tag(252, 122, 'Full Lat Stretch', '#f59e0b')}`,
+        row_4: `${floor}${bench(85, 134, 155)}
+          <circle cx="232" cy="86" r="10" fill="#cbd5e1"/>
+          <line x1="222" y1="90" x2="152" y2="96" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <line x1="214" y1="93" x2="216" y2="134" stroke="#94a3b8" stroke-width="5.5" stroke-linecap="round"/>
+          <polyline points="152,96 148,134 122,134" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="152,96 168,140 166,182" fill="none" stroke="#64748b" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="206,94 176,74 178,108" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(178, 111, 0)}
+          ${tag(96, 42, 'No Torso Twist • Elbow Close', '#fbbf24')}`,
+
+        // --- STANDING DUMBBELL OVERHEAD PRESS ---
+        ohp_1: `${floor}
+          <circle cx="176" cy="54" r="10" fill="#cbd5e1"/>
+          <line x1="176" y1="64" x2="176" y2="116" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <line x1="176" y1="116" x2="176" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <polyline points="176,72 184,96 184,64" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(184, 60, 0)}
+          ${tag(202, 62, 'Elbows ~30° Forward', '#38bdf8')}
+          ${tag(202, 112, 'Glutes & Abs Braced', '#34d399')}`,
+        ohp_2: `${floor}
+          <circle cx="176" cy="54" r="10" fill="#cbd5e1"/>
+          <line x1="176" y1="64" x2="176" y2="116" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <line x1="176" y1="116" x2="176" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="176" y1="70" x2="176" y2="24" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+          ${db(176, 20, 0)}
+          ${arrowUp(146, 66, 24, '#10b981')}
+          ${tag(202, 24, 'Biceps Align With Ears', '#34d399')}`,
+        ohp_3: `${floor}
+          <circle cx="176" cy="54" r="10" fill="#cbd5e1"/>
+          <line x1="176" y1="64" x2="176" y2="116" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <line x1="176" y1="116" x2="176" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <polyline points="176,72 184,96 184,64" fill="none" stroke="#10b981" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(184, 60, 0)}
+          ${arrowDown(146, 26, 66, '#f59e0b')}
+          ${tag(202, 56, 'Controlled 2s Return', '#f59e0b')}`,
+        ohp_4: `${floor}
+          <circle cx="176" cy="54" r="10" fill="#cbd5e1"/>
+          <line x1="176" y1="64" x2="176" y2="116" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <line x1="176" y1="116" x2="176" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="176" y1="70" x2="176" y2="24" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+          ${db(176, 20, 0)}
+          ${tag(198, 94, 'Ribs Down • No Back Arch', '#fbbf24')}`,
+
+        // --- CLOSE-GRIP / UNDERHAND LAT PULLDOWNS ---
+        lat_close_1: `${floor}
+          <line x1="184" y1="16" x2="184" y2="48" stroke="#64748b" stroke-width="2.5"/>
+          <line x1="168" y1="48" x2="200" y2="48" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="148" y="142" width="44" height="9" rx="4" fill="#334155"/>
+          <line x1="170" y1="151" x2="170" y2="184" stroke="#475569" stroke-width="7"/>
+          <circle cx="160" cy="84" r="10" fill="#cbd5e1"/>
+          <line x1="162" y1="94" x2="168" y2="138" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="168,138 194,138 196,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="163,98 175,70 184,48" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${tag(212, 42, 'Shoulder-Width Underhand', '#38bdf8')}`,
+        lat_close_2: `${floor}
+          <line x1="184" y1="16" x2="184" y2="98" stroke="#64748b" stroke-width="2.5"/>
+          <line x1="168" y1="98" x2="200" y2="98" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="148" y="142" width="44" height="9" rx="4" fill="#334155"/>
+          <line x1="170" y1="151" x2="170" y2="184" stroke="#475569" stroke-width="7"/>
+          <circle cx="156" cy="85" r="10" fill="#cbd5e1"/>
+          <line x1="159" y1="95" x2="168" y2="138" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="168,138 194,138 196,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="161,100 152,126 184,98" fill="none" stroke="#10b981" stroke-width="5.5" stroke-linecap="round"/>
+          ${arrowDown(216, 56, 98, '#10b981')}
+          ${tag(226, 72, 'Elbows Tucked Tight', '#34d399')}`,
+        lat_close_3: `${floor}
+          <line x1="184" y1="16" x2="184" y2="50" stroke="#64748b" stroke-width="2.5"/>
+          <line x1="168" y1="50" x2="200" y2="50" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="148" y="142" width="44" height="9" rx="4" fill="#334155"/>
+          <line x1="170" y1="151" x2="170" y2="184" stroke="#475569" stroke-width="7"/>
+          <circle cx="160" cy="84" r="10" fill="#cbd5e1"/>
+          <line x1="162" y1="94" x2="168" y2="138" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="168,138 194,138 196,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="163,98 175,72 184,50" fill="none" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${arrowUp(216, 94, 52, '#f59e0b')}
+          ${tag(226, 64, 'Full Lower-Lat Stretch', '#f59e0b')}`,
+        lat_close_4: `${floor}
+          <line x1="184" y1="16" x2="184" y2="98" stroke="#64748b" stroke-width="2.5"/>
+          <line x1="168" y1="98" x2="200" y2="98" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="148" y="142" width="44" height="9" rx="4" fill="#334155"/>
+          <line x1="170" y1="151" x2="170" y2="184" stroke="#475569" stroke-width="7"/>
+          <circle cx="156" cy="85" r="10" fill="#cbd5e1"/>
+          <line x1="159" y1="95" x2="168" y2="138" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="168,138 194,138 196,182" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="161,100 152,126 184,98" fill="none" stroke="#10b981" stroke-width="5.5" stroke-linecap="round"/>
+          ${tag(212, 92, 'Chest Lifted • No Shoulder Roll', '#fbbf24')}`,
+
+        // --- STANDING DUMBBELL BICEP CURLS ---
+        curl_1: `${floor}
+          <circle cx="174" cy="44" r="10" fill="#cbd5e1"/>
+          <line x1="174" y1="54" x2="174" y2="108" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <line x1="174" y1="108" x2="174" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <line x1="174" y1="62" x2="176" y2="112" stroke="#cbd5e1" stroke-width="5.5" stroke-linecap="round"/>
+          ${db(176, 115, 0)}
+          ${joint(175, 86, 5, '#34d399')}
+          ${tag(198, 78, 'Elbows Pinned at Ribs', '#34d399')}`,
+        curl_2: `${floor}
+          <circle cx="174" cy="44" r="10" fill="#cbd5e1"/>
+          <line x1="174" y1="54" x2="174" y2="108" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <line x1="174" y1="108" x2="174" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <polyline points="174,62 175,90 198,66" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(201, 63, -35)}
+          ${arrowUp(220, 108, 66, '#10b981')}
+          ${tag(228, 74, 'Curl & Turn Pinkies Up', '#34d399')}`,
+        curl_3: `${floor}
+          <circle cx="174" cy="44" r="10" fill="#cbd5e1"/>
+          <line x1="174" y1="54" x2="174" y2="108" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <line x1="174" y1="108" x2="174" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <polyline points="174,62 175,90 202,94" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+          ${db(206, 94, 0)}
+          ${arrowDown(224, 68, 108, '#f59e0b')}
+          ${tag(232, 82, 'Slow 3s Descent', '#f59e0b')}`,
+        curl_4: `${floor}
+          <circle cx="174" cy="44" r="10" fill="#cbd5e1"/>
+          <line x1="174" y1="54" x2="174" y2="108" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <line x1="174" y1="108" x2="174" y2="182" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>
+          <polyline points="174,62 175,90 198,66" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"/>
+          ${db(201, 63, -35)}
+          ${tag(198, 104, 'Zero Torso Swing', '#fbbf24')}`,
+
+        // --- FLAT BENCH LYING LEG RAISES ---
+        legraise_1: `${floor}${bench(85, 134, 185)}
+          <circle cx="104" cy="122" r="10" fill="#cbd5e1"/>
+          <line x1="114" y1="126" x2="192" y2="126" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <line x1="192" y1="126" x2="268" y2="124" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="126,124 94,134" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+          ${tag(124, 92, 'Lower Back Pressed Flat', '#34d399')}`,
+        legraise_2: `${floor}${bench(85, 134, 185)}
+          <circle cx="104" cy="122" r="10" fill="#cbd5e1"/>
+          <line x1="114" y1="126" x2="192" y2="122" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <line x1="192" y1="122" x2="192" y2="48" stroke="#10b981" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="126,124 94,134" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+          ${arrowUp(216, 112, 54, '#10b981')}
+          ${tag(226, 70, 'Lift to 90° & Curl Pelvis', '#34d399')}`,
+        legraise_3: `${floor}${bench(85, 134, 185)}
+          <circle cx="104" cy="122" r="10" fill="#cbd5e1"/>
+          <line x1="114" y1="126" x2="192" y2="126" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <line x1="192" y1="126" x2="256" y2="96" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="126,124 94,134" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+          ${arrowDown(258, 60, 92, '#f59e0b')}
+          ${tag(212, 42, 'Slow 3s Lowering', '#f59e0b')}`,
+        legraise_4: `${floor}${bench(85, 134, 185)}
+          <circle cx="104" cy="122" r="10" fill="#cbd5e1"/>
+          <line x1="114" y1="126" x2="192" y2="126" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <line x1="192" y1="126" x2="266" y2="116" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round"/>
+          <polyline points="126,124 94,134" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>
+          ${joint(162, 126, 5, '#fbbf24')}
+          ${tag(128, 88, 'Stop Before Lower Back Arches', '#fbbf24')}`,
+
+        // --- WEIGHTED DUMBBELL CRUNCHES ---
+        crunch_1: `${floor}${bench(85, 134, 185)}
+          <circle cx="106" cy="122" r="10" fill="#cbd5e1"/>
+          <line x1="116" y1="126" x2="194" y2="126" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="194,126 226,96 246,128" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(134, 114, 0)}
+          ${tag(112, 74, 'DB Held Tight on Upper Chest', '#38bdf8')}`,
+        crunch_2: `${floor}${bench(85, 134, 185)}
+          <circle cx="122" cy="96" r="10" fill="#cbd5e1"/>
+          <path d="M 128 104 Q 156 124 194 126" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="194,126 226,96 246,128" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(144, 102, 30)}
+          ${arrowUp(102, 122, 92, '#10b981')}
+          ${tag(110, 56, 'Curl Ribcage Toward Pelvis', '#34d399')}`,
+        crunch_3: `${floor}${bench(85, 134, 185)}
+          <circle cx="110" cy="116" r="10" fill="#cbd5e1"/>
+          <line x1="120" y1="120" x2="194" y2="126" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="194,126 226,96 246,128" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(138, 110, 10)}
+          ${arrowDown(102, 94, 120, '#f59e0b')}
+          ${tag(112, 72, 'Slow 2s Return • Keep Tension', '#f59e0b')}`,
+        crunch_4: `${floor}${bench(85, 134, 185)}
+          <circle cx="122" cy="96" r="10" fill="#cbd5e1"/>
+          <path d="M 128 104 Q 156 124 194 126" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round"/>
+          <polyline points="194,126 226,96 246,128" fill="none" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${db(144, 102, 30)}
+          ${tag(104, 56, 'Chin Tucked • Exhale at Top', '#fbbf24')}`
+      };
+
+      const body = scenes[pose] || scenes.goblet_1;
+      return `<svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+    }
+
+    // =========================================================================
+    // 3. DUAL PHONE-MEMORY ENGINE (localStorage + IndexedDB)
+    // =========================================================================
+    let appState = {
+      logs: {},
+      prs: {},
+      customVideos: {},
+      bodyWeights: {},
+      recomp: {},
+      settings: { autoStartTimer: true }
+    };
+
+    let selectedDateStr = getTodayDateStr();
+    let weekStartDate = getMondayOfWeek(parseDateStr(selectedDateStr));
+    let calendarMonthCursor = new Date(parseDateStr(selectedDateStr).getFullYear(), parseDateStr(selectedDateStr).getMonth(), 1);
+    let prFilter = 'ALL';
+    let activePRModalExerciseId = null;
+    let activeGuideExercise = null;
+    let activeGuideStepIndex = 0;
+    let warmupOpen = false;
+
+    // Timers & Web Audio
+    let restTimerInterval = null;
+    let restSecondsLeft = 0;
+    let cardioTimerInterval = null;
+    let cardioElapsedSeconds = 0;
+    let cardioTimerRunning = false;
+    let audioCtx = null;
+
+    function openIDB() {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) return resolve(null);
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE);
+            }
+          };
+          req.onsuccess = (e) => resolve(e.target.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function saveToIDB(data) {
+      const db = await openIDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(data, STORAGE_KEY);
+      } catch {}
+    }
+
+    async function loadFromIDB() {
+      const db = await openIDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    function applyParsedState(parsed) {
+      if (!parsed) return;
+      appState = {
+        logs: parsed.logs || {},
+        prs: parsed.prs || {},
+        customVideos: parsed.customVideos || {},
+        bodyWeights: parsed.bodyWeights || {},
+        recomp: parsed.recomp || {},
+        settings: {
+          autoStartTimer: parsed.settings?.autoStartTimer !== undefined ? parsed.settings.autoStartTimer : true
+        }
+      };
+    }
+
+    async function initDualStorage() {
+      let loaded = false;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          applyParsedState(JSON.parse(raw));
+          loaded = true;
+        }
+      } catch {}
+
+      if (!loaded) {
+        const idbData = await loadFromIDB();
+        if (idbData) {
+          applyParsedState(idbData);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch {}
+        }
+      }
+
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch {}
+      saveToIDB(appState);
+    }
+
+    function playBeep(freq = 880, durationMs = 140, count = 1) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        for (let i = 0; i < count; i++) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime + i * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.22 + durationMs / 1000);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + i * 0.22);
+          osc.stop(audioCtx.currentTime + i * 0.22 + durationMs / 1000);
+        }
+        if (navigator.vibrate) navigator.vibrate(count > 1 ? [120, 80, 120] : 100);
+      } catch {}
+    }
+
+    // =========================================================================
+    // 4. DATE, SCHEDULE & PROGRESSIVE OVERLOAD HELPERS
+    // =========================================================================
+    function formatDateYYYYMMDD(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getTodayDateStr() {
+      return formatDateYYYYMMDD(new Date());
+    }
+
+    function parseDateStr(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getMondayOfWeek(d) {
+      const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const day = copy.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      copy.setDate(copy.getDate() + diff);
+      return copy;
+    }
+
+    function getWeekNumber(d) {
+      const temp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      const dayNum = temp.getUTCDay() || 7;
+      temp.setUTCDate(temp.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(temp.getUTCFullYear(), 0, 1));
+      return Math.ceil((((temp - yearStart) / 86400000) + 1) / 7);
+    }
+
+    function getDefaultSessionForDate(dateStr) {
+      const d = parseDateStr(dateStr);
+      const dow = d.getDay();
+      if (dow === 1) return 'WORKOUT_A';
+      if (dow === 2) return 'CARDIO_CYCLE';
+      if (dow === 3) return 'WORKOUT_B';
+      if (dow === 4) return 'CARDIO_ELLIPTICAL';
+      if (dow === 5) return getWeekNumber(d) % 2 === 1 ? 'WORKOUT_A' : 'WORKOUT_B';
+      if (dow === 6) return 'CARDIO_WALK';
+      return 'REST';
+    }
+
+    function getDayLog(dateStr) {
+      if (!appState.logs[dateStr]) {
+        const type = getDefaultSessionForDate(dateStr);
+        appState.logs[dateStr] = {
+          type,
+          exercises: {},
+          extraExercises: [],
+          warmupDone: {},
+          cardio: {
+            duration: CARDIO_PROTOCOLS[type]?.defaultDuration || 30,
+            distance: '',
+            calories: '',
+            notes: '',
+            completed: false
+          },
+          restNotes: '',
+          restCompleted: false,
+          missedReason: 'Busy / Work',
+          missedNotes: ''
+        };
+      }
+      return appState.logs[dateStr];
+    }
+
+    function isDateCompleted(dateStr) {
+      const log = appState.logs[dateStr];
+      if (!log) return false;
+      if (log.type === 'WORKOUT_A' || log.type === 'WORKOUT_B') {
+        return Object.values(log.exercises || {}).some(sets => sets.some(s => s.completed));
+      }
+      if (log.type.startsWith('CARDIO_')) return Boolean(log.cardio?.completed);
+      if (log.type === 'REST') return Boolean(log.restCompleted);
+      return false;
+    }
+
+    function isDateMissed(dateStr) {
+      const log = appState.logs[dateStr];
+      if (log && log.type === 'MISSED') return true;
+      const todayStr = getTodayDateStr();
+      if (dateStr >= todayStr) return false;
+      const scheduledType = log?.type || getDefaultSessionForDate(dateStr);
+      if (scheduledType === 'REST') return false;
+      return !isDateCompleted(dateStr);
+    }
+
+    function getExerciseShortUrl(ex) {
+      return (appState.customVideos && appState.customVideos[ex.id]) || ex.shortUrl;
+    }
+
+    function getPreviousSets(exId, currentDateStr) {
+      const prevDates = Object.keys(appState.logs)
+        .filter(d => d < currentDateStr)
+        .sort((a, b) => b.localeCompare(a));
+      for (const d of prevDates) {
+        const sets = appState.logs[d]?.exercises?.[exId];
+        if (sets && sets.some(s => s.completed)) {
+          return sets.filter(s => s.completed);
+        }
+      }
+      return null;
+    }
+
+    function isReadyToLevelUp(ex, prevSets) {
+      if (!prevSets || prevSets.length < ex.targetSets) return false;
+      const nums = ex.targetReps.match(/\d+/g);
+      if (!nums || nums.length === 0) return false;
+      const maxTarget = parseInt(nums[nums.length - 1], 10);
+      return prevSets.slice(0, ex.targetSets).every(s => (parseInt(s.reps, 10) || 0) >= maxTarget && (parseFloat(s.weight) || 0) > 0);
+    }
+
+    // =========================================================================
+    // 5. DUAL ONLINE / OFFLINE STATUS INDICATOR & HEADER
+    // =========================================================================
+    function updateOnlineIndicator() {
+      const pill = document.getElementById('connection-badge');
+      const txt = document.getElementById('connection-text');
+      const ytStatus = document.getElementById('guide-yt-status');
+      const online = navigator.onLine;
+      pill.className = online ? 'status-pill' : 'status-pill offline';
+      txt.textContent = online ? 'Online' : 'Offline';
+      if (ytStatus) {
+        ytStatus.textContent = online ? 'Online Video Demo:' : 'Video Demo (Requires Wi-Fi):';
+      }
+    }
+
+    function renderLiveHeaderDate() {
+      const now = new Date();
+      document.getElementById('live-date-header').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'short', day: 'numeric', year: 'numeric'
+      });
+    }
+
+    function renderWeekStrip() {
+      const strip = document.getElementById('week-strip');
+      const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const todayStr = getTodayDateStr();
+
+      const endOfWeek = new Date(weekStartDate);
+      endOfWeek.setDate(endOfWeek.getDate() + 6);
+      document.getElementById('week-range-label').textContent =
+        `${weekStartDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${endOfWeek.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+
+      const isCurrentWeek = formatDateYYYYMMDD(getMondayOfWeek(new Date())) === formatDateYYYYMMDD(weekStartDate);
+      document.getElementById('jump-today-btn').classList.toggle('hidden', isCurrentWeek && selectedDateStr === todayStr);
+
+      let html = '';
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(weekStartDate);
+        d.setDate(d.getDate() + i);
+        const dStr = formatDateYYYYMMDD(d);
+        const isSelected = dStr === selectedDateStr;
+        const isToday = dStr === todayStr;
+        const completed = isDateCompleted(dStr);
+        const missed = isDateMissed(dStr);
+        const sType = appState.logs[dStr]?.type || getDefaultSessionForDate(dStr);
+
+        let tag = 'REST';
+        let dotColor = '#94a3b8';
+        if (sType === 'MISSED' || missed) { tag = 'MISS'; dotColor = '#f43f5e'; }
+        else if (sType === 'WORKOUT_A') { tag = 'W-A'; dotColor = '#34d399'; }
+        else if (sType === 'WORKOUT_B') { tag = 'W-B'; dotColor = '#34d399'; }
+        else if (sType.startsWith('CARDIO_')) { tag = 'CRD'; dotColor = '#22d3ee'; }
+
+        const cls = [
+          'day-pill',
+          isSelected ? 'selected' : '',
+          missed ? 'missed' : '',
+          isToday ? 'today-ring' : ''
+        ].filter(Boolean).join(' ');
+
+        html += `
+          <button onclick="selectDate('${dStr}')" class="${cls}">
+            <span class="day-dow">${dayLabels[i]}</span>
+            <span class="day-num">${d.getDate()}</span>
+            <span class="day-tag">${tag}</span>
+            ${(completed || missed) ? `<span class="day-dot" style="background:${dotColor};"></span>` : '<span class="day-dot"></span>'}
+          </button>
+        `;
+      }
+      strip.innerHTML = html;
+    }
+
+    function selectDate(dateStr) {
+      selectedDateStr = dateStr;
+      weekStartDate = getMondayOfWeek(parseDateStr(dateStr));
+      stopCardioTimer(false);
+      renderWeekStrip();
+      renderCurrentSession();
+    }
+
+    function shiftWeek(days) {
+      weekStartDate.setDate(weekStartDate.getDate() + days);
+      selectDate(formatDateYYYYMMDD(new Date(weekStartDate)));
+    }
+
+    function jumpToToday() {
+      selectDate(getTodayDateStr());
+    }
+
+    function updateDailyBodyWeight(val) {
+      const num = parseFloat(val);
+      if (!isNaN(num) && num > 0) {
+        appState.bodyWeights[selectedDateStr] = num;
+        showToast(`⚖️ Weight ${num} kg saved`, 'emerald');
+      } else {
+        delete appState.bodyWeights[selectedDateStr];
+      }
+      saveState();
+    }
+
+    function toggleDailyRecomp(key) {
+      if (!appState.recomp[selectedDateStr]) appState.recomp[selectedDateStr] = { protein: false, water: false };
+      appState.recomp[selectedDateStr][key] = !appState.recomp[selectedDateStr][key];
+      saveState();
+      renderRecompBar();
+    }
+
+    function renderRecompBar() {
+      document.getElementById('daily-bodyweight-input').value = appState.bodyWeights[selectedDateStr] || '';
+      const rec = appState.recomp[selectedDateStr] || { protein: false, water: false };
+      document.getElementById('chip-protein').className = `chip-btn ${rec.protein ? 'active-emerald' : ''}`;
+      document.getElementById('chip-water').className = `chip-btn ${rec.water ? 'active-cyan' : ''}`;
+    }
+
+    // =========================================================================
+    // 6. SESSION ROUTER & STRENGTH LOGGER
+    // =========================================================================
+    function changeSessionType(newType) {
+      const log = getDayLog(selectedDateStr);
+      log.type = newType;
+      if (newType.startsWith('CARDIO_') && CARDIO_PROTOCOLS[newType]) {
+        log.cardio.duration = log.cardio.duration || CARDIO_PROTOCOLS[newType].defaultDuration;
+      }
+      saveState();
+      renderWeekStrip();
+      renderCurrentSession();
+    }
+
+    function renderCurrentSession() {
+      const log = getDayLog(selectedDateStr);
+      const todayStr = getTodayDateStr();
+      const dObj = parseDateStr(selectedDateStr);
+
+      document.getElementById('selected-date-label').textContent = dObj.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'short', day: 'numeric'
+      });
+      document.getElementById('today-badge').classList.toggle('hidden', selectedDateStr !== todayStr);
+      document.getElementById('completed-day-badge').classList.toggle('hidden', !isDateCompleted(selectedDateStr));
+      document.getElementById('missed-day-badge').classList.toggle('hidden', !isDateMissed(selectedDateStr));
+      document.getElementById('session-selector').value = log.type;
+      renderRecompBar();
+
+      const titleEl = document.getElementById('session-title');
+      const subEl = document.getElementById('session-subtitle');
+      const summaryBar = document.getElementById('strength-summary-bar');
+      const container = document.getElementById('dynamic-session-container');
+
+      if (log.type === 'WORKOUT_A' || log.type === 'WORKOUT_B') {
+        summaryBar.classList.remove('hidden');
+        titleEl.textContent = log.type === 'WORKOUT_A'
+          ? 'Workout A: Heavy Push & Quad Focus'
+          : 'Workout B: Vertical Pull & Hinge Focus';
+        subEl.textContent = 'Dumbbells • Flat-Only Bench • Lat Pulldown Machine';
+        renderStrengthSession(log, container);
+      } else if (log.type.startsWith('CARDIO_')) {
+        summaryBar.classList.add('hidden');
+        const proto = CARDIO_PROTOCOLS[log.type];
+        titleEl.textContent = proto.title;
+        subEl.textContent = proto.subtitle;
+        renderCardioSession(log, proto, container);
+      } else if (log.type === 'MISSED') {
+        summaryBar.classList.add('hidden');
+        titleEl.textContent = 'Missed Gym Day';
+        subEl.textContent = 'Marked red on calendar • Bounce back tomorrow!';
+        renderMissedSession(log, container);
+      } else {
+        summaryBar.classList.add('hidden');
+        titleEl.textContent = 'Sunday: Complete Recovery & Rest';
+        subEl.textContent = 'Full physical & central nervous system recovery';
+        renderRestSession(log, container);
+      }
+    }
+
+    function ensureExerciseSets(log, ex) {
+      if (!log.exercises[ex.id]) {
+        const prev = getPreviousSets(ex.id, selectedDateStr);
+        log.exercises[ex.id] = Array.from({ length: ex.targetSets }, (_, idx) => ({
+          weight: prev?.[idx]?.weight || '',
+          reps: prev?.[idx]?.reps || '',
+          completed: false,
+          isPR: false
+        }));
+      }
+      return log.exercises[ex.id];
+    }
+
+    function toggleWarmupDrawer() {
+      warmupOpen = !warmupOpen;
+      renderCurrentSession();
+    }
+
+    function toggleWarmupItem(wId) {
+      const log = getDayLog(selectedDateStr);
+      if (!log.warmupDone) log.warmupDone = {};
+      log.warmupDone[wId] = !log.warmupDone[wId];
+      saveState();
+      renderCurrentSession();
+    }
+
+    function renderStrengthSession(log, container) {
+      const baseEx = EXERCISES.filter(e => e.workout === log.type);
+      const extraIds = log.extraExercises || [];
+      const extraEx = EXERCISES.filter(e => extraIds.includes(e.id));
+      const displayed = [...baseEx, ...extraEx];
+
+      const wDone = log.warmupDone || {};
+      const wCount = WARMUP_STEPS.filter(w => wDone[w.id]).length;
+      const warmupHtml = `
+        <div class="card" style="padding:12px 15px;">
+          <button onclick="toggleWarmupDrawer()" style="width:100%; display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:7px;">
+              <span>🔥</span>
+              <span style="font-size:13px; font-weight:800;">5-Min Dynamic Warm-Up</span>
+              <span class="badge ${wCount === WARMUP_STEPS.length ? 'badge-emerald' : ''}" style="${wCount < WARMUP_STEPS.length ? 'background:var(--bg-inner); color:var(--text-muted);' : ''}">${wCount}/${WARMUP_STEPS.length}</span>
+            </div>
+            <span style="font-size:11px; font-weight:700; color:var(--text-muted);">${warmupOpen ? 'Hide ▲' : 'Show ▼'}</span>
+          </button>
+          ${warmupOpen ? `
+            <div style="margin-top:10px; display:flex; flex-direction:column; gap:6px;">
+              ${WARMUP_STEPS.map(w => `
+                <div onclick="toggleWarmupItem('${w.id}')" style="display:flex; align-items:center; gap:9px; padding:9px 11px; border-radius:11px; border:1px solid ${wDone[w.id] ? 'var(--emerald-border)' : 'var(--border-subtle)'}; background:${wDone[w.id] ? 'var(--emerald-bg)' : 'var(--bg-inner)'}; color:${wDone[w.id] ? 'var(--text-muted)' : 'var(--text-secondary)'}; text-decoration:${wDone[w.id] ? 'line-through' : 'none'}; cursor:pointer; font-size:12px; font-weight:600;">
+                  <span style="font-weight:900; color:${wDone[w.id] ? 'var(--emerald-light)' : 'var(--text-muted)'};">${wDone[w.id] ? '✓' : '○'}</span>
+                  <span>${w.label}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      let totalSets = 0, doneSets = 0, totalVol = 0, prsToday = 0;
+
+      const cardsHtml = displayed.map((ex, idx) => {
+        const sets = ensureExerciseSets(log, ex);
+        const prevSets = getPreviousSets(ex.id, selectedDateStr);
+        const pr = appState.prs[ex.id];
+        const shortUrl = getExerciseShortUrl(ex);
+
+        let prevHint = 'First time logging';
+        if (prevSets && prevSets.length > 0) {
+          const best = prevSets.reduce((b, c) => (parseFloat(c.weight) || 0) > (parseFloat(b.weight) || 0) ? c : b, prevSets[0]);
+          prevHint = `Last: ${best.weight || 0} kg × ${best.reps || 0}`;
+        }
+
+        const levelUpBadge = isReadyToLevelUp(ex, prevSets)
+          ? `<div class="level-up-pill">⬆️ Hit top reps last time — try heavier weight!</div>`
+          : '';
+
+        const prLabel = pr && pr.maxWeight > 0 ? `PR: ${pr.maxWeight}kg × ${pr.reps}` : 'Set PR';
+
+        const setsRows = sets.map((s, sIdx) => {
+          totalSets++;
+          if (s.completed) {
+            doneSets++;
+            totalVol += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0);
+            if (s.isPR) prsToday++;
+          }
+          return `
+            <div class="set-row ${s.completed ? 'completed' : ''}">
+              <div class="set-idx">
+                #${sIdx + 1}
+                ${s.isPR ? '<span class="new-pr-tag">NEW PR</span>' : ''}
+              </div>
+              <input type="number" step="0.5" min="0" placeholder="kg" value="${s.weight}" oninput="updateSetField('${ex.id}', ${sIdx}, 'weight', this.value)" class="set-input" />
+              <input type="number" min="0" placeholder="reps" value="${s.reps}" oninput="updateSetField('${ex.id}', ${sIdx}, 'reps', this.value)" class="set-input" />
+              <button onclick="toggleSetComplete('${ex.id}', ${sIdx})" class="btn-check ${s.completed ? 'checked' : ''}">✓</button>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="card">
+            <div class="ex-header">
+              <div>
+                <div class="ex-title-row">
+                  <span class="ex-num">${idx + 1}</span>
+                  <h3 class="ex-name">${ex.name}</h3>
+                </div>
+                <p class="ex-meta">${ex.muscles} • <strong style="color:var(--text-secondary);">${ex.equipment}</strong></p>
+                <div class="ex-target">
+                  <span>🎯 <strong style="color:#fff;">${ex.targetSets} × ${ex.targetReps}</strong></span>
+                  <span>•</span>
+                  <span>${prevHint}</span>
+                </div>
+                ${levelUpBadge}
+              </div>
+              <button onclick="openPRModal('${ex.id}')" class="btn-pr-pill">🏆 ${prLabel}</button>
+            </div>
+
+            <div class="cue-banner">💡 ${ex.cue}</div>
+
+            <div class="set-cols-header">
+              <div>Set</div>
+              <div>Weight (kg)</div>
+              <div>Reps</div>
+              <div>Done</div>
+            </div>
+
+            <div class="set-list">${setsRows}</div>
+
+            <div class="ex-footer">
+              <div class="ex-controls">
+                <button onclick="addSet('${ex.id}')" class="btn-mini">+ Set</button>
+                <button onclick="removeSet('${ex.id}')" class="btn-mini">− Set</button>
+                <button onclick="startRestTimer(${ex.restSec})" class="btn-mini rest">⏱ ${Math.floor(ex.restSec/60)}m${ex.restSec%60 ? (ex.restSec%60)+'s' : ''}</button>
+              </div>
+              <div class="guide-links">
+                <button onclick="openFormGuide('${ex.id}')" class="btn-guide">
+                  <span>📖</span>
+                  <span>Form Guide</span>
+                </button>
+                <a href="${shortUrl}" target="_blank" rel="noopener noreferrer" class="btn-yt">
+                  <span>▶</span>
+                  <span>Short</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const coreExercises = EXERCISES.filter(e => e.workout === 'CORE');
+      const coreHtml = `
+        <div class="card" style="border-style:dashed;">
+          <div style="font-size:12px; font-weight:800; color:var(--text-secondary); margin-bottom:8px;">➕ Optional 5-Min Core Finishers</div>
+          <div style="display:flex; flex-wrap:wrap; gap:7px;">
+            ${coreExercises.map(c => {
+              const added = extraIds.includes(c.id);
+              return `<button onclick="toggleCoreFinisher('${c.id}')" class="chip-btn ${added ? 'active-emerald' : ''}">${added ? '✓ ' : '+ '}${c.name}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = warmupHtml + cardsHtml + coreHtml;
+      document.getElementById('stat-sets-done').textContent = `${doneSets} / ${totalSets}`;
+      document.getElementById('stat-total-volume').textContent = `${Math.round(totalVol).toLocaleString()} kg`;
+      document.getElementById('stat-prs-today').textContent = `${prsToday} 🏆`;
+    }
+
+    function updateSetField(exId, setIdx, field, val) {
+      const log = getDayLog(selectedDateStr);
+      if (log.exercises[exId]?.[setIdx]) {
+        log.exercises[exId][setIdx][field] = val;
+        saveState();
+      }
+    }
+
+    function toggleSetComplete(exId, setIdx) {
+      const log = getDayLog(selectedDateStr);
+      const setObj = log.exercises[exId]?.[setIdx];
+      if (!setObj) return;
+      const ex = EXERCISES.find(e => e.id === exId);
+
+      setObj.completed = !setObj.completed;
+      setObj.isPR = false;
+
+      if (setObj.completed) {
+        const w = parseFloat(setObj.weight) || 0;
+        const r = parseInt(setObj.reps, 10) || 0;
+        if (w > 0 && r > 0) {
+          const curPR = appState.prs[exId] || { maxWeight: 0, reps: 0, goalWeight: 0, history: [] };
+          if (w > curPR.maxWeight || (w === curPR.maxWeight && r > curPR.reps)) {
+            curPR.maxWeight = w;
+            curPR.reps = r;
+            curPR.date = selectedDateStr;
+            curPR.history = [{ date: selectedDateStr, weight: w, reps: r }, ...(curPR.history || [])].slice(0, 8);
+            appState.prs[exId] = curPR;
+            setObj.isPR = true;
+            playBeep(1040, 180, 2);
+            showToast(`🏆 NEW PR! ${ex.name}: ${w} kg × ${r}`, 'amber');
+          }
+        }
+        if (appState.settings.autoStartTimer && ex) {
+          startRestTimer(ex.restSec);
+        }
+      }
+
+      saveState();
+      renderWeekStrip();
+      renderCurrentSession();
+    }
+
+    function addSet(exId) {
+      const log = getDayLog(selectedDateStr);
+      const list = log.exercises[exId] || [];
+      const last = list[list.length - 1] || { weight: '', reps: '' };
+      list.push({ weight: last.weight, reps: last.reps, completed: false, isPR: false });
+      log.exercises[exId] = list;
+      saveState();
+      renderCurrentSession();
+    }
+
+    function removeSet(exId) {
+      const log = getDayLog(selectedDateStr);
+      if (log.exercises[exId]?.length > 1) {
+        log.exercises[exId].pop();
+        saveState();
+        renderCurrentSession();
+      }
+    }
+
+    function toggleCoreFinisher(exId) {
+      const log = getDayLog(selectedDateStr);
+      if (!log.extraExercises) log.extraExercises = [];
+      const idx = log.extraExercises.indexOf(exId);
+      if (idx >= 0) log.extraExercises.splice(idx, 1);
+      else log.extraExercises.push(exId);
+      saveState();
+      renderCurrentSession();
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE 4-STEP FORM GUIDE MODAL LOGIC
+    // =========================================================================
+    function openFormGuide(exId) {
+      const ex = EXERCISES.find(e => e.id === exId);
+      if (!ex) return;
+      activeGuideExercise = ex;
+      activeGuideStepIndex = 0;
+
+      document.getElementById('guide-modal-title').textContent = ex.name;
+      document.getElementById('guide-modal-meta').textContent = `${ex.muscles} • ${ex.equipment}`;
+      document.getElementById('guide-yt-link').href = getExerciseShortUrl(ex);
+      updateOnlineIndicator();
+
+      renderFormGuideStep();
+      document.getElementById('guide-modal').classList.remove('hidden');
+    }
+
+    function closeFormGuide() {
+      document.getElementById('guide-modal').classList.add('hidden');
+      activeGuideExercise = null;
+    }
+
+    function jumpToGuideStep(idx) {
+      if (!activeGuideExercise) return;
+      activeGuideStepIndex = Math.max(0, Math.min(activeGuideExercise.steps.length - 1, idx));
+      renderFormGuideStep();
+    }
+
+    function stepFormGuide(delta) {
+      if (!activeGuideExercise) return;
+      const total = activeGuideExercise.steps.length;
+      if (activeGuideStepIndex + delta >= total) {
+        closeFormGuide();
+        return;
+      }
+      activeGuideStepIndex = Math.max(0, activeGuideStepIndex + delta);
+      renderFormGuideStep();
+    }
+
+    function renderFormGuideStep() {
+      if (!activeGuideExercise) return;
+      const steps = activeGuideExercise.steps;
+      const total = steps.length;
+      const idx = activeGuideStepIndex;
+      const step = steps[idx];
+
+      document.getElementById('guide-diagram-stage').innerHTML = renderBiomechanicalDiagram(step.pose);
+
+      document.getElementById('guide-step-dots').innerHTML = steps.map((_, i) => `
+        <button onclick="jumpToGuideStep(${i})" class="step-dot ${i === idx ? 'active' : (i < idx ? 'done' : '')}" aria-label="Step ${i + 1}"></button>
+      `).join('');
+
+      document.getElementById('guide-step-badge').textContent = `Step ${idx + 1} of ${total} • ${step.phase}`;
+      document.getElementById('guide-step-counter').textContent = `${idx + 1} / ${total}`;
+      document.getElementById('guide-step-title').textContent = step.title;
+      document.getElementById('guide-step-desc').textContent = step.desc;
+      document.getElementById('guide-step-cue').textContent = `🎯 Key Check: ${step.cue}`;
+
+      const prevBtn = document.getElementById('btn-guide-prev');
+      const nextBtn = document.getElementById('btn-guide-next');
+      prevBtn.disabled = idx === 0;
+      nextBtn.textContent = idx === total - 1 ? '✓ Done — Back to Set' : 'Next Step ▶';
+    }
+
+    // =========================================================================
+    // 8. CARDIO SESSION LOGGER & LIVE HIIT TIMER
+    // =========================================================================
+    function getCycleHiitCue(sec) {
+      if (sec < 300) return { phase: 'WARM-UP', detail: 'Easy low-resistance spin', color: '#34d399' };
+      if (sec < 1500) {
+        const elapsed = sec - 300;
+        const round = Math.floor(elapsed / 120) + 1;
+        const inRound = elapsed % 120;
+        if (inRound < 30) {
+          return { phase: `🔥 SPRINT (Round ${round}/10)`, detail: `${30 - inRound}s left — Push hard (~8.5/10)!`, color: '#fda4af' };
+        }
+        return { phase: `💨 RECOVERY (Round ${round}/10)`, detail: `${120 - inRound}s left — Easy spin`, color: '#22d3ee' };
+      }
+      return { phase: 'COOL-DOWN', detail: 'Light spin to recover heart rate', color: '#34d399' };
+    }
+
+    function renderCardioSession(log, proto, container) {
+      const c = log.cardio;
+      const mins = String(Math.floor(cardioElapsedSeconds / 60)).padStart(2, '0');
+      const secs = String(cardioElapsedSeconds % 60).padStart(2, '0');
+      const hiitCue = log.type === 'CARDIO_CYCLE' ? getCycleHiitCue(cardioElapsedSeconds) : null;
+
+      container.innerHTML = `
+        <div class="card stack">
+          <div style="background:var(--bg-inner); border:1px solid var(--border-subtle); border-radius:13px; padding:12px;">
+            <div style="font-size:12px; font-weight:800; color:var(--cyan-light); margin-bottom:6px;">📋 Recommended Protocol</div>
+            ${proto.steps.map(s => `<div style="font-size:12px; color:var(--text-secondary); margin-top:4px;">• ${s}</div>`).join('')}
+          </div>
+
+          <div style="background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:15px; padding:16px; text-align:center;">
+            ${hiitCue ? `
+              <div style="font-size:12px; font-weight:900; color:${hiitCue.color};">${hiitCue.phase}</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${hiitCue.detail}</div>
+            ` : `<div style="font-size:11px; font-weight:800; text-transform:uppercase; color:var(--text-muted);">Live Cardio Stopwatch</div>`}
+            <div id="cardio-clock-display" style="font-size:38px; font-weight:900; font-variant-numeric:tabular-nums; margin:6px 0 10px;">${mins}:${secs}</div>
+            <div style="display:flex; justify-content:center; gap:8px;">
+              <button onclick="toggleCardioTimer()" style="padding:9px 18px; border-radius:11px; background:${cardioTimerRunning ? 'var(--amber)' : 'var(--cyan)'}; color:#041318; font-size:12px; font-weight:800;">
+                ${cardioTimerRunning ? '⏸ Pause' : '▶ Start Timer'}
+              </button>
+              <button onclick="stopCardioTimer(true)" class="btn-mini" style="padding:9px 14px;">Reset</button>
+            </div>
+          </div>
+
+          <div class="metrics-grid-3" style="margin-top:0;">
+            <div>
+              <label class="field-label">Duration (min)</label>
+              <input type="number" min="1" value="${c.duration}" onchange="updateCardioField('duration', this.value)" class="text-input" style="text-align:center;" />
+            </div>
+            <div>
+              <label class="field-label">Distance (km)</label>
+              <input type="number" step="0.1" min="0" placeholder="--" value="${c.distance}" onchange="updateCardioField('distance', this.value)" class="text-input" style="text-align:center;" />
+            </div>
+            <div>
+              <label class="field-label">Calories</label>
+              <input type="number" min="0" placeholder="--" value="${c.calories}" onchange="updateCardioField('calories', this.value)" class="text-input" style="text-align:center;" />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Session Notes</label>
+            <input type="text" placeholder="e.g. Level 8 resistance, felt strong..." value="${c.notes || ''}" onchange="updateCardioField('notes', this.value)" class="text-input" />
+          </div>
+
+          <button onclick="toggleCardioComplete()" style="width:100%; padding:13px; border-radius:13px; font-size:13px; font-weight:800; ${
+            c.completed ? 'background:var(--cyan-bg); border:1px solid var(--cyan-border); color:var(--cyan-light);' : 'background:linear-gradient(135deg, #06b6d4, #10b981); color:#04130e;'
+          }">
+            ${c.completed ? '✓ Cardio Completed (Tap to Undo)' : 'Mark Cardio Session Complete'}
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleCardioTimer() {
+      if (cardioTimerRunning) {
+        clearInterval(cardioTimerInterval);
+        cardioTimerRunning = false;
+        renderCurrentSession();
+      } else {
+        cardioTimerRunning = true;
+        cardioTimerInterval = setInterval(() => {
+          cardioElapsedSeconds++;
+          const log = getDayLog(selectedDateStr);
+          if (log.type === 'CARDIO_CYCLE') {
+            if (cardioElapsedSeconds > 300 && cardioElapsedSeconds <= 1500) {
+              const inRound = (cardioElapsedSeconds - 300) % 120;
+              if (inRound === 0) playBeep(980, 180, 2);
+              if (inRound === 30) playBeep(520, 180, 1);
+            }
+            renderCurrentSession();
+          } else {
+            const el = document.getElementById('cardio-clock-display');
+            if (el) {
+              el.textContent = `${String(Math.floor(cardioElapsedSeconds / 60)).padStart(2, '0')}:${String(cardioElapsedSeconds % 60).padStart(2, '0')}`;
+            }
+          }
+        }, 1000);
+        renderCurrentSession();
+      }
+    }
+
+    function stopCardioTimer(shouldRender = true) {
+      clearInterval(cardioTimerInterval);
+      cardioTimerRunning = false;
+      cardioElapsedSeconds = 0;
+      if (shouldRender) renderCurrentSession();
+    }
+
+    function updateCardioField(field, val) {
+      getDayLog(selectedDateStr).cardio[field] = val;
+      saveState();
+    }
+
+    function toggleCardioComplete() {
+      const log = getDayLog(selectedDateStr);
+      log.cardio.completed = !log.cardio.completed;
+      if (log.cardio.completed && cardioElapsedSeconds >= 60) {
+        log.cardio.duration = Math.round(cardioElapsedSeconds / 60);
+      }
+      saveState();
+      renderWeekStrip();
+      renderCurrentSession();
+      if (log.cardio.completed) showToast('🔥 Cardio logged!', 'emerald');
+    }
+
+    // =========================================================================
+    // 9. MISSED GYM DAY & REST DAY
+    // =========================================================================
+    function renderMissedSession(log, container) {
+      const defaultScheduled = getDefaultSessionForDate(selectedDateStr);
+      const restoreType = defaultScheduled === 'REST' ? 'WORKOUT_A' : defaultScheduled;
+      const curReason = log.missedReason || 'Busy / Work';
+
+      container.innerHTML = `
+        <div class="card stack" style="background:rgba(60,12,24,0.35); border-color:var(--rose-border);">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:24px;">🔴</span>
+            <div>
+              <h3 style="font-size:15px; font-weight:800; color:var(--rose-light);">Missed Gym Day Logged</h3>
+              <p style="font-size:12px; color:var(--text-muted);">Shown in red on your weekly strip & monthly calendar.</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label">Reason</div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              ${MISSED_REASONS.map(r => `
+                <button onclick="setMissedReason('${r}')" class="chip-btn" style="${curReason === r ? 'background:var(--rose-bg); border-color:var(--rose); color:#ffe4e6;' : ''}">${r}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Notes (Optional)</label>
+            <input type="text" placeholder="e.g. Late work shift, shifting Workout B tomorrow..." value="${log.missedNotes || ''}" onchange="updateMissedNotes(this.value)" class="text-input" />
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:10px; border-top:1px solid var(--rose-border);">
+            <span style="font-size:12px; color:var(--text-muted);">Made it to the gym after all?</span>
+            <button onclick="changeSessionType('${restoreType}')" class="chip-btn active-emerald">↩ Switch Back to Workout</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function setMissedReason(reason) {
+      getDayLog(selectedDateStr).missedReason = reason;
+      saveState();
+      renderCurrentSession();
+    }
+
+    function updateMissedNotes(val) {
+      getDayLog(selectedDateStr).missedNotes = val;
+      saveState();
+    }
+
+    function renderRestSession(log, container) {
+      container.innerHTML = `
+        <div class="card stack" style="text-align:center;">
+          <div style="font-size:34px;">🧘‍♂️</div>
+          <h3 style="font-size:16px; font-weight:800;">Recovery Builds Muscle</h3>
+          <p style="font-size:12px; color:var(--text-muted); line-height:1.5;">Muscles repair and grow while you rest. Hit your protein target, hydrate well, and sleep 7–9 hours.</p>
+          <input type="text" placeholder="Optional recovery notes (stretching, sleep, soreness)..." value="${log.restNotes || ''}" onchange="updateRestNotes(this.value)" class="text-input" />
+          <button onclick="toggleRestComplete()" style="width:100%; padding:11px; border-radius:12px; font-size:12px; font-weight:800; ${
+            log.restCompleted ? 'background:var(--emerald-bg); border:1px solid var(--emerald-border); color:var(--emerald-light);' : 'background:var(--bg-inner); color:#fff;'
+          }">
+            ${log.restCompleted ? '✓ Rest Day Logged' : 'Mark Rest Day Complete'}
+          </button>
+        </div>
+      `;
+    }
+
+    function updateRestNotes(val) {
+      getDayLog(selectedDateStr).restNotes = val;
+      saveState();
+    }
+
+    function toggleRestComplete() {
+      const log = getDayLog(selectedDateStr);
+      log.restCompleted = !log.restCompleted;
+      saveState();
+      renderWeekStrip();
+      renderCurrentSession();
+    }
+
+    // =========================================================================
+    // 10. REST TIMER
+    // =========================================================================
+    function startRestTimer(seconds) {
+      stopRestTimer();
+      restSecondsLeft = seconds;
+      document.getElementById('rest-timer-bar').classList.remove('hidden');
+      updateRestTimerDisplay();
+      restTimerInterval = setInterval(() => {
+        restSecondsLeft--;
+        if (restSecondsLeft <= 0) {
+          stopRestTimer();
+          playBeep(880, 150, 3);
+          showToast('⏱ Rest complete! Ready for next set.', 'emerald');
+        } else {
+          updateRestTimerDisplay();
+        }
+      }, 1000);
+    }
+
+    function adjustRestTimer(delta) {
+      restSecondsLeft = Math.max(5, restSecondsLeft + delta);
+      updateRestTimerDisplay();
+    }
+
+    function stopRestTimer() {
+      clearInterval(restTimerInterval);
+      restTimerInterval = null;
+      document.getElementById('rest-timer-bar').classList.add('hidden');
+    }
+
+    function updateRestTimerDisplay() {
+      const m = String(Math.floor(restSecondsLeft / 60)).padStart(2, '0');
+      const s = String(restSecondsLeft % 60).padStart(2, '0');
+      document.getElementById('rest-timer-display').textContent = `${m}:${s}`;
+    }
+
+    // =========================================================================
+    // 11. MAX PR DASHBOARD & MODAL
+    // =========================================================================
+    function calc1RM(weight, reps) {
+      const w = parseFloat(weight) || 0;
+      const r = parseInt(reps, 10) || 0;
+      if (w <= 0 || r <= 0) return 0;
+      if (r === 1) return w;
+      return Math.round(w * (1 + r / 30) * 10) / 10;
+    }
+
+    function setPRFilter(filter) {
+      prFilter = filter;
+      ['ALL', 'WORKOUT_A', 'WORKOUT_B'].forEach(f => {
+        document.getElementById(`pr-filter-${f}`).className = f === filter ? 'chip-btn active-emerald' : 'chip-btn';
+      });
+      renderPRDashboard();
+    }
+
+    function renderPRDashboard() {
+      const grid = document.getElementById('pr-dashboard-grid');
+      const list = EXERCISES.filter(e => prFilter === 'ALL' ? true : e.workout === prFilter);
+
+      grid.innerHTML = list.map(ex => {
+        const pr = appState.prs[ex.id] || { maxWeight: 0, reps: 0, goalWeight: 0 };
+        const oneRM = calc1RM(pr.maxWeight, pr.reps);
+        const pct = pr.goalWeight > 0 ? Math.min(100, Math.round((pr.maxWeight / pr.goalWeight) * 100)) : 0;
+        const shortUrl = getExerciseShortUrl(ex);
+
+        return `
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+            <div>
+              <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px;">
+                <div>
+                  <span style="font-size:10px; font-weight:800; text-transform:uppercase; color:var(--text-muted);">${ex.workout.replace('_', ' ')}</span>
+                  <h3 style="font-size:14px; font-weight:800; margin-top:2px;">${ex.name}</h3>
+                </div>
+                <button onclick="openPRModal('${ex.id}')" class="btn-mini" style="color:var(--amber-light);">Edit</button>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:10px;">
+                <div class="metric-box" style="text-align:left; padding:8px 10px;">
+                  <div class="metric-label">Best Lift</div>
+                  <div class="metric-val" style="font-size:14px; color:var(--amber-light);">${pr.maxWeight > 0 ? `${pr.maxWeight} kg × ${pr.reps}` : 'Not set'}</div>
+                </div>
+                <div class="metric-box" style="text-align:left; padding:8px 10px;">
+                  <div class="metric-label">Est. 1RM</div>
+                  <div class="metric-val" style="font-size:14px;">${oneRM > 0 ? `${oneRM} kg` : '--'}</div>
+                </div>
+              </div>
+
+              ${pr.goalWeight > 0 ? `
+                <div style="margin-top:9px;">
+                  <div style="display:flex; justify-content:space-between; font-size:10px; font-weight:700; color:var(--text-muted); margin-bottom:4px;">
+                    <span>Goal: ${pr.goalWeight} kg</span>
+                    <span style="color:var(--emerald-light);">${pct}%</span>
+                  </div>
+                  <div style="width:100%; height:6px; border-radius:999px; background:var(--bg-inner); overflow:hidden;">
+                    <div style="height:100%; width:${pct}%; background:var(--emerald); border-radius:999px;"></div>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; padding-top:8px; border-top:1px solid var(--border-subtle);">
+              <button onclick="openFormGuide('${ex.id}')" style="font-size:11px; font-weight:800; color:#38bdf8;">📖 Form Guide</button>
+              <a href="${shortUrl}" target="_blank" rel="noopener noreferrer" style="font-size:11px; font-weight:800; color:#f87171; text-decoration:none;">▶ Short</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPRModal(exId) {
+      activePRModalExerciseId = exId;
+      const ex = EXERCISES.find(e => e.id === exId);
+      const pr = appState.prs[exId] || { maxWeight: '', reps: '', goalWeight: '', history: [] };
+
+      document.getElementById('pr-modal-title').textContent = ex.name;
+      document.getElementById('pr-modal-muscles').textContent = `${ex.muscles} • ${ex.equipment}`;
+      document.getElementById('pr-input-weight').value = pr.maxWeight || '';
+      document.getElementById('pr-input-reps').value = pr.reps || '';
+      document.getElementById('pr-input-goal').value = pr.goalWeight || '';
+      document.getElementById('pr-input-video').value = getExerciseShortUrl(ex);
+
+      const est = calc1RM(pr.maxWeight, pr.reps);
+      document.getElementById('pr-modal-1rm').textContent = est > 0 ? `${est} kg` : '-- kg';
+
+      const histEl = document.getElementById('pr-history-list');
+      if (pr.history && pr.history.length > 0) {
+        histEl.innerHTML = pr.history.map(h => `<div style="display:flex; justify-content:space-between; margin-top:3px;"><span>${h.date}</span><strong style="color:var(--amber-light);">${h.weight} kg × ${h.reps}</strong></div>`).join('');
+      } else {
+        histEl.innerHTML = '<div style="color:var(--text-muted);">No PR milestones recorded yet.</div>';
+      }
+
+      document.getElementById('pr-modal').classList.remove('hidden');
+    }
+
+    function closePRModal() {
+      document.getElementById('pr-modal').classList.add('hidden');
+      activePRModalExerciseId = null;
+    }
+
+    function resetCustomShortUrl() {
+      if (!activePRModalExerciseId) return;
+      const ex = EXERCISES.find(e => e.id === activePRModalExerciseId);
+      document.getElementById('pr-input-video').value = ex.shortUrl;
+    }
+
+    function savePRModal() {
+      if (!activePRModalExerciseId) return;
+      const ex = EXERCISES.find(e => e.id === activePRModalExerciseId);
+      const w = parseFloat(document.getElementById('pr-input-weight').value) || 0;
+      const r = parseInt(document.getElementById('pr-input-reps').value, 10) || 0;
+      const g = parseFloat(document.getElementById('pr-input-goal').value) || 0;
+      const url = document.getElementById('pr-input-video').value.trim();
+
+      const existing = appState.prs[activePRModalExerciseId] || { history: [] };
+      const changed = w > 0 && (w !== existing.maxWeight || r !== existing.reps);
+      appState.prs[activePRModalExerciseId] = {
+        maxWeight: w,
+        reps: r || (w > 0 ? 1 : 0),
+        goalWeight: g,
+        date: changed ? getTodayDateStr() : (existing.date || getTodayDateStr()),
+        history: changed
+          ? [{ date: getTodayDateStr(), weight: w, reps: r || 1 }, ...(existing.history || [])].slice(0, 8)
+          : (existing.history || [])
+      };
+
+      if (url && url !== ex.shortUrl) {
+        appState.customVideos[activePRModalExerciseId] = url;
+      } else {
+        delete appState.customVideos[activePRModalExerciseId];
+      }
+
+      saveState();
+      closePRModal();
+      renderCurrentSession();
+      renderPRDashboard();
+      showToast('🏆 Personal Record saved!', 'emerald');
+    }
+
+    // =========================================================================
+    // 12. MONTHLY CALENDAR MODAL
+    // =========================================================================
+    function openCalendarModal() {
+      const d = parseDateStr(selectedDateStr);
+      calendarMonthCursor = new Date(d.getFullYear(), d.getMonth(), 1);
+      renderCalendarModal();
+      document.getElementById('calendar-modal').classList.remove('hidden');
+    }
+
+    function closeCalendarModal() {
+      document.getElementById('calendar-modal').classList.add('hidden');
+    }
+
+    function shiftCalendarMonth(delta) {
+      calendarMonthCursor.setMonth(calendarMonthCursor.getMonth() + delta);
+      renderCalendarModal();
+    }
+
+    function renderCalendarModal() {
+      const year = calendarMonthCursor.getFullYear();
+      const month = calendarMonthCursor.getMonth();
+      const todayStr = getTodayDateStr();
+
+      document.getElementById('cal-month-title').textContent = calendarMonthCursor.toLocaleDateString('en-US', {
+        month: 'long', year: 'numeric'
+      });
+
+      const firstDow = new Date(year, month, 1).getDay();
+      const startOffset = firstDow === 0 ? 6 : firstDow - 1;
+      const totalDays = new Date(year, month + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < startOffset; i++) html += '<div></div>';
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dStr = formatDateYYYYMMDD(new Date(year, month, d));
+        const completed = isDateCompleted(dStr);
+        const missed = isDateMissed(dStr);
+        const logType = appState.logs[dStr]?.type || getDefaultSessionForDate(dStr);
+        const isSelected = dStr === selectedDateStr;
+        const isToday = dStr === todayStr;
+
+        const cls = [
+          'day-pill',
+          isSelected ? 'selected' : '',
+          missed ? 'missed' : '',
+          isToday ? 'today-ring' : ''
+        ].filter(Boolean).join(' ');
+
+        let dot = '<span class="day-dot"></span>';
+        if (completed) {
+          dot = `<span class="day-dot" style="background:${logType.startsWith('CARDIO_') ? '#22d3ee' : '#34d399'};"></span>`;
+        } else if (missed) {
+          dot = `<span class="day-dot" style="background:#f43f5e;"></span>`;
+        }
+
+        html += `
+          <button onclick="selectDate('${dStr}'); closeCalendarModal();" class="${cls}" style="padding:7px 2px;">
+            <span style="font-size:12px; font-weight:800;">${d}</span>
+            ${dot}
+          </button>
+        `;
+      }
+      document.getElementById('cal-days-grid').innerHTML = html;
+    }
+
+    // =========================================================================
+    // 13. STATS, WEIGHT CHART & BACKUP
+    // =========================================================================
+    function renderStatsTab() {
+      let strengthDays = 0, cardioDays = 0, missedDays = 0;
+      Object.entries(appState.logs).forEach(([dateStr, log]) => {
+        if (log.type === 'MISSED') { missedDays++; return; }
+        if (!isDateCompleted(dateStr)) return;
+        if (log.type === 'WORKOUT_A' || log.type === 'WORKOUT_B') strengthDays++;
+        else if (log.type.startsWith('CARDIO_')) cardioDays++;
+      });
+
+      document.getElementById('lifetime-strength-days').textContent = strengthDays;
+      document.getElementById('lifetime-cardio-days').textContent = cardioDays;
+      document.getElementById('lifetime-missed-days').textContent = missedDays;
+      document.getElementById('lifetime-prs-set').textContent = Object.values(appState.prs).filter(p => p && p.maxWeight > 0).length;
+
+      const on = appState.settings.autoStartTimer;
+      document.getElementById('toggle-auto-timer').style.background = on ? 'var(--emerald)' : '#334155';
+      document.getElementById('toggle-auto-timer-knob').style.transform = on ? 'translateX(20px)' : 'translateX(0)';
+
+      renderBodyWeightChart();
+    }
+
+    function renderBodyWeightChart() {
+      const container = document.getElementById('weight-sparkline-container');
+      const subEl = document.getElementById('weight-trend-subtitle');
+      const deltaEl = document.getElementById('weight-trend-delta');
+
+      const entries = Object.entries(appState.bodyWeights || {})
+        .filter(([, w]) => !isNaN(parseFloat(w)) && parseFloat(w) > 0)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .slice(-14);
+
+      if (entries.length === 0) {
+        container.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center;">No weigh-ins yet. Enter your weight on the Workout tab.</div>`;
+        deltaEl.classList.add('hidden');
+        return;
+      }
+
+      const weights = entries.map(([, w]) => parseFloat(w));
+      const firstW = weights[0];
+      const latestW = weights[weights.length - 1];
+      const diff = Math.round((latestW - firstW) * 10) / 10;
+
+      subEl.textContent = `Latest: ${latestW} kg (${entries[entries.length - 1][0]}) • ${entries.length} logs`;
+      deltaEl.classList.remove('hidden');
+      deltaEl.textContent = `${diff > 0 ? '+' : ''}${diff} kg`;
+      deltaEl.className = `badge ${diff <= 0 ? 'badge-emerald' : 'badge-amber'}`;
+
+      if (entries.length === 1) {
+        container.innerHTML = `<div style="font-size:12px; color:var(--text-secondary);">Starting weight: <strong>${latestW} kg</strong>. Log one more day to draw your trend line.</div>`;
+        return;
+      }
+
+      const minW = Math.min(...weights) - 0.5;
+      const maxW = Math.max(...weights) + 0.5;
+      const range = Math.max(0.5, maxW - minW);
+      const w = 320, h = 76, padX = 14, padY = 12;
+
+      const pts = weights.map((val, i) => ({
+        x: Math.round((padX + (i / (weights.length - 1)) * (w - padX * 2)) * 10) / 10,
+        y: Math.round((h - padY - ((val - minW) / range) * (h - padY * 2)) * 10) / 10
+      }));
+
+      const poly = pts.map(p => `${p.x},${p.y}`).join(' ');
+      const circles = pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#34d399" stroke="#0b0f19" stroke-width="1.5" />`).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:78px; overflow:visible;">
+          <polyline fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+          ${circles}
+        </svg>
+      `;
+    }
+
+    function toggleAutoStartTimer() {
+      appState.settings.autoStartTimer = !appState.settings.autoStartTimer;
+      saveState();
+      renderStatsTab();
+    }
+
+    function exportDataJSON() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ironpulse-backup-${getTodayDateStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('⬇ JSON backup downloaded!', 'emerald');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          applyParsedState(JSON.parse(e.target.result));
+          saveState();
+          renderWeekStrip();
+          renderCurrentSession();
+          renderPRDashboard();
+          renderStatsTab();
+          showToast('⬆ Backup imported!', 'emerald');
+        } catch {
+          showToast('Invalid JSON backup file.', 'rose');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function executeFullReset() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch {}
+      appState = { logs: {}, prs: {}, customVideos: {}, bodyWeights: {}, recomp: {}, settings: { autoStartTimer: true } };
+      saveToIDB(appState);
+      closeResetModal();
+      renderWeekStrip();
+      renderCurrentSession();
+      renderPRDashboard();
+      renderStatsTab();
+      showToast('All data cleared.', 'emerald');
+    }
+
+    // =========================================================================
+    // 14. NAVIGATION, TOASTS & SERVICE WORKER
+    // =========================================================================
+    function switchTab(tab) {
+      ['today', 'prs', 'data'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).className = t === tab ? 'nav-btn active' : 'nav-btn';
+      });
+      if (tab === 'prs') renderPRDashboard();
+      if (tab === 'data') renderStatsTab();
+    }
+
+    let toastTimeout = null;
+    function showToast(msg, variant = 'emerald') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `toast ${variant === 'amber' ? 'amber' : (variant === 'rose' ? 'rose' : '')}`;
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    window.addEventListener('online', updateOnlineIndicator);
+    window.addEventListener('offline', updateOnlineIndicator);
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await initDualStorage();
+      updateOnlineIndicator();
+      renderLiveHeaderDate();
+      renderWeekStrip();
+      renderCurrentSession();
+
+      // Register Service Worker for dual online + offline PWA mode on GitHub Pages
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
